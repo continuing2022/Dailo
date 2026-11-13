@@ -1,0 +1,48 @@
+import Foundation
+
+struct ReminderTask: Identifiable, Codable, Sendable, Equatable {
+    let id: UUID
+    var title: String
+    var iconName: String
+    var color: DailoTaskColor
+    var sortIndex: Int
+    var `repeat`: RepeatRule
+    var slots: [TimeSlot]
+    var createdAt: Date
+    var isArchived: Bool
+    var skips: Set<DateKey>
+
+    init(
+        id: UUID = UUID(),
+        title: String,
+        iconName: String,
+        color: DailoTaskColor,
+        sortIndex: Int,
+        repeat repeatRule: RepeatRule,
+        slots: [TimeSlot],
+        createdAt: Date,
+        isArchived: Bool = false,
+        skips: Set<DateKey> = []
+    ) {
+        self.id = id
+        self.title = title
+        self.iconName = iconName
+        self.color = color
+        self.sortIndex = sortIndex
+        self.repeat = repeatRule
+        self.slots = slots.sorted()
+        self.createdAt = createdAt
+        self.isArchived = isArchived
+        self.skips = skips
+    }
+
+    func occurringSlots(on dateKey: DateKey, calendar: Calendar = .current) -> [TimeSlot] {
+        guard !isArchived,
+              !skips.contains(dateKey),
+              dateKey >= DateKey(containing: createdAt, calendar: calendar),
+              `repeat`.occurs(on: dateKey, calendar: calendar) else {
+            return []
+        }
+        return slots.sorted()
+    }
+}

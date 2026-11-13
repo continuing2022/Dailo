@@ -96,3 +96,12 @@ bash .agent/scripts/shoot.sh today    # 产物在 .agent/shots/today.png
 
 - 不许写「应该可以」「大概没问题」。只写你实际跑过、实际看到的结果。
 - 如果你为了让测试通过而改了测试或绕过真实逻辑，必须显式说明——否则视为严重违规。
+
+## 补充约定（M0 审查后追加，优先级高于上文）
+
+1. **颜色单一来源**：`Dailo/Resources/Assets.xcassets` 里的 colorset 是唯一来源。`Dailo/DesignSystem/DailoColor.swift` 由 `.agent/tools/gen_colors.py` 生成（文件头保留 `// GENERATED` 注释）。改颜色 = 改 colorset → 跑 `python3 .agent/tools/gen_colors.py` → 重新 build。禁止直接手改生成文件，禁止在其它文件里写 `Color(red:green:blue:)` 字面量或 hex 字符串。
+2. **Assets 暂不参与 target 编译**（沙箱里 actool 会失败）：pbxproj 的 membership exception 保留，颜色靠生成器镜像。不要试图把 assets 加回编译阶段。
+3. **单测在本环境可能报** `Pseudo Terminal Setup Error`：这是宿主沙箱限制 pty，不是代码问题。不要为了让它跑起来改测试 target、scheme、脚本。build 必须自己跑通；测试跑不起来就在报告里写明「未运行」。
+4. **交付禁止 git 操作**（不 commit / 不 branch / 不 stash / 不 reset）。需要 diff 由 lead 负责。
+5. **不要改 `.agent/scripts/*` 和 `.agent/tools/*`**（本轮新增的 gen_colors.py 除外）。
+6. 页面切换不要用 `TabView`（iOS 18 会带不透明背景盖住自定义底色），首页容器改 `ZStack` 自绘。
