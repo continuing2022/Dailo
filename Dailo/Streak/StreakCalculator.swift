@@ -102,7 +102,7 @@ enum StreakCalculator {
         date: DateKey,
         calendar: Calendar
     ) -> DayResult {
-        guard !task.isArchived, task.isScheduled(on: date, calendar: calendar) else { return .neutral }
+        guard task.isActive(on: date), task.isScheduled(on: date, calendar: calendar) else { return .neutral }
         guard !task.skips.contains(date) else { return .neutral }
         let complete = task.slots.allSatisfy { slot in
             checkIns.contains { $0.matches(taskID: task.id, slotID: slot.id, dateKey: date) }
@@ -116,7 +116,7 @@ enum StreakCalculator {
         date: DateKey,
         calendar: Calendar
     ) -> DayResult {
-        let scheduled = tasks.filter { !$0.isArchived && $0.isScheduled(on: date, calendar: calendar) }
+        let scheduled = tasks.filter { $0.isActive(on: date) && $0.isScheduled(on: date, calendar: calendar) }
         guard !scheduled.isEmpty else { return .neutral }
         let active = scheduled.filter { !$0.skips.contains(date) }
         guard !active.isEmpty else { return .neutral }

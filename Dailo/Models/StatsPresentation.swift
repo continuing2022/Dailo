@@ -48,7 +48,7 @@ enum StatsCalculator {
     ) -> [HeatmapDay] {
         heatmapDates(containing: today, calendar: calendar).map { date in
             let scheduled = data.tasks.filter {
-                !$0.isArchived && !$0.skips.contains(date) && $0.isScheduled(on: date, calendar: calendar)
+                $0.isActive(on: date) && !$0.skips.contains(date) && $0.isScheduled(on: date, calendar: calendar)
             }
             let completed = scheduled.filter { isComplete($0, on: date, checkIns: data.checkIns) }.count
             return HeatmapDay(

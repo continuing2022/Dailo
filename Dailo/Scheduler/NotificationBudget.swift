@@ -4,7 +4,9 @@ enum NotificationBudget {
     static let scheduledLimit = 60
     static let rollingWindowDays = 7
     static let expirationGraceSeconds: TimeInterval = 5
-    static let snoozeInterval: TimeInterval = 10 * 60
+    static func snoozeInterval(minutes: Int) -> TimeInterval { TimeInterval(minutes * 60) }
+    static let summaryIdentifier = "dailo.summary"
+    static let summaryHour = 21
     static let debounceInterval: TimeInterval = 0.3
     static let debugDumpDelay: TimeInterval = 5
     static let backgroundRefreshInterval: TimeInterval = 60 * 60

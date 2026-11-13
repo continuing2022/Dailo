@@ -9,6 +9,7 @@ struct ReminderTask: Identifiable, Codable, Sendable, Equatable {
     var `repeat`: RepeatRule
     var slots: [TimeSlot]
     var createdAt: Date
+    var archivedOn: DateKey?
     var isArchived: Bool
     var skips: Set<DateKey>
 
@@ -22,6 +23,7 @@ struct ReminderTask: Identifiable, Codable, Sendable, Equatable {
         slots: [TimeSlot],
         createdAt: Date,
         isArchived: Bool = false,
+        archivedOn: DateKey? = nil,
         skips: Set<DateKey> = []
     ) {
         self.id = id
@@ -32,17 +34,22 @@ struct ReminderTask: Identifiable, Codable, Sendable, Equatable {
         self.repeat = repeatRule
         self.slots = slots.sorted()
         self.createdAt = createdAt
+        self.archivedOn = archivedOn
         self.isArchived = isArchived
         self.skips = skips
     }
 
     func occurringSlots(on dateKey: DateKey, calendar: Calendar = .current) -> [TimeSlot] {
-        guard !isArchived,
+        guard isActive(on: dateKey),
               !skips.contains(dateKey),
               isScheduled(on: dateKey, calendar: calendar) else {
             return []
         }
         return slots.sorted()
+    }
+
+    func isActive(on date: DateKey) -> Bool {
+        !isArchived || date < (archivedOn ?? DateKey(containing: Date()))
     }
 
     func isScheduled(on dateKey: DateKey, calendar: Calendar = .current) -> Bool {

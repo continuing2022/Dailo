@@ -43,7 +43,7 @@ final class StoreTests: XCTestCase {
         let seeded = first.data
         let second = Store(storageURL: url, nowProvider: FixedNowProvider(now: now), demoMode: true)
 
-        XCTAssertEqual(seeded.tasks.count, 6)
+        XCTAssertEqual(seeded.tasks.count, 5)
         XCTAssertEqual(second.data, seeded)
         XCTAssertTrue(second.issues.isEmpty)
     }

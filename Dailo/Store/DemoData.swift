@@ -9,7 +9,7 @@ enum DemoData {
     static func make(calendar: Calendar = .current) -> DailoData {
         let current = now(calendar: calendar)
         let today = DateKey(containing: current, calendar: calendar)
-        let createdAt = calendar.date(from: DateComponents(year: 2026, month: 10, day: 1, hour: 12)) ?? current
+        let createdAt = calendar.date(from: DateComponents(year: 2026, month: 9, day: 1, hour: 12)) ?? current
 
         let tasks = [
             ReminderTask(title: "吃维生素", iconName: "pill", colorName: .mint, sortIndex: 0, repeat: .daily, slots: [TimeSlot(hour: 7, minute: 30)], createdAt: createdAt),
@@ -22,14 +22,11 @@ enum DemoData {
                 sortIndex: 3,
                 repeat: .daily,
                 slots: [
-                    TimeSlot(hour: 9, minute: 0),
-                    TimeSlot(hour: 15, minute: 30),
-                    TimeSlot(hour: 21, minute: 0)
+                    TimeSlot(hour: 15, minute: 30)
                 ],
                 createdAt: createdAt
             ),
-            ReminderTask(title: "健身", iconName: "dumbbell", colorName: .lilac, sortIndex: 4, repeat: .custom([.monday, .wednesday, .friday]), slots: [TimeSlot(hour: 20, minute: 0)], createdAt: createdAt),
-            ReminderTask(title: "拉伸", iconName: "figure.flexibility", colorName: .rose, sortIndex: 5, repeat: .daily, slots: [TimeSlot(hour: 22, minute: 30)], createdAt: createdAt)
+            ReminderTask(title: "健身", iconName: "dumbbell", colorName: .lilac, sortIndex: 4, repeat: .custom([.monday, .wednesday, .friday]), slots: [TimeSlot(hour: 20, minute: 0)], createdAt: createdAt)
         ]
 
         var checkIns: [CheckIn] = []

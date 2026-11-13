@@ -21,7 +21,7 @@ private struct NotificationDumpEntry: Encodable {
 enum NotificationDebugExporter {
     private static let logger = Logger(subsystem: "com.dailo.app", category: "notification-dump")
 
-    static func dump(center: UNUserNotificationCenter = .current()) async {
+    static func dump(center: UNUserNotificationCenter = .current(), filename: String = "pending.json") async {
         let pending = await center.pendingNotificationRequests()
             .filter { $0.identifier.hasPrefix(NotificationBudget.identifierPrefix) }
         let formatter = ISO8601DateFormatter()
@@ -41,7 +41,7 @@ enum NotificationDebugExporter {
 
         do {
             let directory = try dumpDirectory()
-            let url = directory.appendingPathComponent("pending.json")
+            let url = directory.appendingPathComponent(filename)
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
             try encoder.encode(payload).write(to: url, options: .atomic)

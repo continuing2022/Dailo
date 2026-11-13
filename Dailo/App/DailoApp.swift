@@ -1,9 +1,12 @@
 import SwiftUI
+import Combine
 
 @main
 struct DailoApp: App {
     @UIApplicationDelegateAdaptor(DailoAppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
+    @StateObject private var settingsStore: SettingsStore
+    private let clock = Timer.publish(every: DailoMetrics.clockTickInterval, on: .main, in: .common).autoconnect()
     @StateObject private var store: Store
     @StateObject private var notificationCoordinator: NotificationCoordinator
     private let initialEditorArgument: String?
@@ -47,14 +50,18 @@ struct DailoApp: App {
                 print("Stress data save failed: \(error.localizedDescription)")
             }
         }
-        let coordinator = NotificationCoordinator(store: store, enabled: !isDemo)
+        let settingsStore = SettingsStore(
+            storageURL: store.storageURL.deletingLastPathComponent().appendingPathComponent("settings.json")
+        )
+        let coordinator = NotificationCoordinator(store: store, settingsStore: settingsStore, enabled: !isDemo || options.isStress)
+        _settingsStore = StateObject(wrappedValue: settingsStore)
         _store = StateObject(wrappedValue: store)
         _notificationCoordinator = StateObject(wrappedValue: coordinator)
         initialEditorArgument = options.editorArgument
         initialTab = options.initialTab
         shouldDumpNotifications = options.shouldDumpNotifications
         widgetPreview = options.widgetPreview
-        shouldRunNotifications = !isDemo
+        shouldRunNotifications = !isDemo || options.isStress
         BackgroundRefreshManager.shared.configure {
             await coordinator.rescheduleNow()
             return true
@@ -68,6 +75,7 @@ struct DailoApp: App {
                 initialTab: initialTab,
                 widgetPreview: widgetPreview
             )
+                .environmentObject(settingsStore)
                 .environmentObject(store)
                 .environmentObject(notificationCoordinator)
                 .preferredColorScheme(.light)
@@ -78,21 +86,29 @@ struct DailoApp: App {
                     }
                     await notificationCoordinator.refreshAuthorization()
                     await notificationCoordinator.rescheduleNow()
-                    notificationCoordinator.startDayBoundaryMonitoring()
                     if shouldDumpNotifications {
                         do {
                             try await Task.sleep(for: .seconds(NotificationBudget.debugDumpDelay))
                             await NotificationDebugExporter.dump()
+                            if ProcessInfo.processInfo.arguments.contains("--verify-notification-removal") {
+                                await NotificationAcceptance.run(store: store, coordinator: notificationCoordinator)
+                            }
                         } catch {
                             return
                         }
                     }
                 }
+                .onReceive(clock) { _ in
+                    if scenePhase == .active { store.clockTick() }
+                }
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+                    store.clockTick()
+                }
                 .onChange(of: scenePhase) { _, phase in
                     switch phase {
                     case .active:
                         store.reloadIfChangedExternally()
-                        store.refreshWidget()
+                        store.clockTick()
                         if shouldRunNotifications {
                             Task {
                                 await notificationCoordinator.refreshAuthorization()

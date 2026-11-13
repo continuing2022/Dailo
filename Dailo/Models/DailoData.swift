@@ -48,3 +48,13 @@ struct DailoData: Codable, Sendable, Equatable {
         stats = try container.decodeIfPresent(DailoStats.self, forKey: .stats) ?? DailoStats()
     }
 }
+
+extension DailoData {
+    func fillingMissingArchiveDates(today: DateKey) -> DailoData {
+        var result = self
+        for index in result.tasks.indices where result.tasks[index].isArchived && result.tasks[index].archivedOn == nil {
+            result.tasks[index].archivedOn = today
+        }
+        return result
+    }
+}

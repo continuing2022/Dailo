@@ -98,6 +98,7 @@ struct TaskEditorState: Sendable, Equatable {
             slots: normalizedSlots,
             createdAt: existing?.createdAt ?? now,
             isArchived: existing?.isArchived ?? false,
+            archivedOn: existing?.archivedOn,
             skips: existing?.skips ?? []
         )
     }

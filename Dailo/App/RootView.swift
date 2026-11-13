@@ -75,7 +75,7 @@ struct RootView: View {
                     case .stats:
                         StatsView()
                     case .settings:
-                        PlaceholderView(title: AppTab.settings.title)
+                        SettingsView()
                     }
                 }
                 .id(selectedTab)

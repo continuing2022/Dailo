@@ -91,6 +91,6 @@ struct WidgetModel: Sendable, Equatable {
 
     private static func dateText(for key: DateKey, calendar: Calendar) -> String {
         let weekday = key.weekday(calendar: calendar)?.shortChineseName ?? ""
-        return "\(key.month)月\(key.day)日 \(weekday)"
+        return "\(key.month)月\(key.day)日 周\(weekday)"
     }
 }

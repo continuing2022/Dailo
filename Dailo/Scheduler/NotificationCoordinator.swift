@@ -13,26 +13,32 @@ enum NotificationPermissionState: Sendable, Equatable {
 final class NotificationCoordinator: NSObject, ObservableObject, UNUserNotificationCenterDelegate {
     @Published private(set) var permissionState: NotificationPermissionState = .unknown
 
+    @Published private(set) var badgeAllowed = false
+    private let settingsStore: SettingsStore
+    private var requestingAuthorization = false
     private let store: Store
     private let scheduler: NotificationScheduler
     private let center: UNUserNotificationCenter
     private let logger = Logger(subsystem: "com.dailo.app", category: "notifications")
     private var debounceTask: Task<Void, Never>?
-    private var dayBoundaryTask: Task<Void, Never>?
 
     init(
         store: Store,
+        settingsStore: SettingsStore? = nil,
         scheduler: NotificationScheduler = NotificationScheduler(),
         center: UNUserNotificationCenter = .current(),
         enabled: Bool = true
     ) {
+        self.settingsStore = settingsStore ?? SettingsStore(
+            storageURL: store.storageURL.deletingLastPathComponent().appendingPathComponent("settings.json")
+        )
         self.store = store
         self.scheduler = scheduler
         self.center = center
         super.init()
         guard enabled else { return }
         center.delegate = self
-        scheduler.bootstrap()
+        scheduler.configure(settings: self.settingsStore.settings)
         store.configureNotificationHooks(
             onMutation: { [weak self] in self?.rescheduleDebounced() },
             onFirstTaskSaved: { [weak self] in self?.requestAfterFirstTaskSave() }
@@ -42,15 +48,19 @@ final class NotificationCoordinator: NSObject, ObservableObject, UNUserNotificat
     func refreshAuthorization() async {
         let settings = await center.notificationSettings()
         permissionState = Self.permissionState(for: settings.authorizationStatus)
+        badgeAllowed = settings.badgeSetting == .enabled
     }
 
     func requestAfterFirstTaskSave() {
+        guard !requestingAuthorization else { return }
+        requestingAuthorization = true
         Task { [weak self] in
             guard let self else { return }
+            defer { requestingAuthorization = false }
             let settings = await center.notificationSettings()
             if settings.authorizationStatus == .notDetermined {
                 do {
-                    _ = try await center.requestAuthorization(options: [.alert, .sound])
+                    _ = try await center.requestAuthorization(options: authorizationOptions)
                 } catch {
                     logger.error("Notification authorization failed: \(error.localizedDescription)")
                 }
@@ -67,7 +77,7 @@ final class NotificationCoordinator: NSObject, ObservableObject, UNUserNotificat
             return
         }
         do {
-            _ = try await center.requestAuthorization(options: [.alert, .sound, .provisional])
+            _ = try await center.requestAuthorization(options: authorizationOptions.union(.provisional))
         } catch {
             logger.error("Debug notification authorization failed: \(error.localizedDescription)")
         }
@@ -88,6 +98,8 @@ final class NotificationCoordinator: NSObject, ObservableObject, UNUserNotificat
     }
 
     func rescheduleNow() async {
+        scheduler.configure(settings: settingsStore.settings)
+        await updateBadge()
         do {
             try await scheduler.reschedulePending(for: store.data, from: store.now)
         } catch {
@@ -95,26 +107,31 @@ final class NotificationCoordinator: NSObject, ObservableObject, UNUserNotificat
         }
     }
 
-    func startDayBoundaryMonitoring() {
-        guard dayBoundaryTask == nil else { return }
-        dayBoundaryTask = Task { [weak self] in
-            while !Task.isCancelled {
-                let now = Date()
-                let calendar = Calendar.current
-                guard let nextBoundary = calendar.nextDate(
-                    after: now,
-                    matching: DateComponents(hour: NotificationBudget.dayBoundaryHour),
-                    matchingPolicy: .nextTime
-                ) else { return }
-                do {
-                    try await Task.sleep(for: .seconds(max(1, nextBoundary.timeIntervalSince(now))))
-                } catch {
-                    return
-                }
-                self?.store.refreshWidget()
-                await self?.rescheduleNow()
-            }
+    private var authorizationOptions: UNAuthorizationOptions {
+        var options: UNAuthorizationOptions = [.alert, .sound]
+        if settingsStore.settings.badgeEnabled { options.insert(.badge) }
+        return options
+    }
+
+    func settingsDidChange() async {
+        scheduler.configure(settings: settingsStore.settings)
+        await refreshAuthorization()
+        await rescheduleNow()
+    }
+
+    private func updateBadge() async {
+        let remaining = DaySummary.counts(
+            tasks: store.data.tasks, checkIns: store.data.checkIns, on: DateKey(containing: store.now)
+        ).pending
+        do {
+            try await center.setBadgeCount(settingsStore.settings.badgeEnabled ? remaining : 0)
+        } catch {
+            logger.error("Badge update failed: \(error.localizedDescription)")
         }
+    }
+
+    var presentationOptions: UNNotificationPresentationOptions {
+        settingsStore.settings.soundEnabled ? [.banner, .sound] : [.banner]
     }
 
     nonisolated func userNotificationCenter(
@@ -122,7 +139,7 @@ final class NotificationCoordinator: NSObject, ObservableObject, UNUserNotificat
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
         await rescheduleNow()
-        return [.banner, .sound]
+        return await presentationOptions
     }
 
     nonisolated func userNotificationCenter(
@@ -141,7 +158,7 @@ final class NotificationCoordinator: NSObject, ObservableObject, UNUserNotificat
         )
     }
 
-    private func handleResponse(
+    func handleResponse(
         actionIdentifier: String,
         info: ReminderNotificationInfo?,
         title: String,
@@ -171,7 +188,8 @@ final class NotificationCoordinator: NSObject, ObservableObject, UNUserNotificat
                 info: info,
                 title: title,
                 subtitle: subtitle,
-                now: store.now
+                now: store.now,
+                minutes: settingsStore.settings.snoozeMinutes
             )
             do {
                 try await scheduler.scheduleSnooze(plan)

@@ -34,6 +34,7 @@ enum NotificationPlanner {
         for offset in 0..<NotificationBudget.rollingWindowDays {
             let dateKey = firstDate.advanced(by: offset, calendar: calendar)
             for task in tasks {
+                guard !task.isArchived else { continue }
                 let notificationCompletion = checkIns.contains {
                     $0.taskID == task.id
                         && $0.dateKey == dateKey

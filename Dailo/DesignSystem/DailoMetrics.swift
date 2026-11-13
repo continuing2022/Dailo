@@ -1,6 +1,18 @@
 import SwiftUI
 
 enum DailoMetrics {
+    static let clockTickInterval: TimeInterval = 60
+    static let settingsSectionTop: CGFloat = 18
+    static let settingsHeaderBottom: CGFloat = 8
+    static let settingsRowHeight: CGFloat = 48
+    static let settingsRowHorizontal: CGFloat = 15
+    static let settingsIconSize: CGFloat = 28
+    static let settingsIconCorner: CGFloat = 9
+    static let settingsIconSymbol: CGFloat = 16
+    static let settingsRowGap: CGFloat = 11
+    static let settingsStatusDot: CGFloat = 7
+    static let settingsChevronSize: CGFloat = 10
+    static let settingsToggleScale: CGFloat = 0.82
     static let pageHorizontal: CGFloat = 20
     static let pageTop: CGFloat = 4
     static let moduleSpacing: CGFloat = 19
@@ -154,22 +166,22 @@ enum DailoMetrics {
     static let taskListSubtitleTop: CGFloat = 3
     static let taskHintTop: CGFloat = 14
     static let taskEmptyTop: CGFloat = 16
-    static let statHeroTop: CGFloat = 18
+    static let statHeroTop: CGFloat = 14
     static let statCardGap: CGFloat = 10
-    static let statCardPadding: CGFloat = 16
+    static let statCardPadding: CGFloat = 12
     static let statCardCorner: CGFloat = 22
     static let statNumberTop: CGFloat = 5
     static let statNumberGap: CGFloat = 2
     static let statFootTop: CGFloat = 6
-    static let statsSectionTop: CGFloat = 14
-    static let heatmapTop: CGFloat = 12
-    static let heatmapGap: CGFloat = 4
+    static let statsSectionTop: CGFloat = 10
+    static let heatmapTop: CGFloat = 8
+    static let heatmapGap: CGFloat = 2
     static let heatmapLabelWidth: CGFloat = 11
     static let heatmapLabelGap: CGFloat = 10
     static let heatmapCellSize: CGFloat = 26
     static let heatmapCellCorner: CGFloat = 6
     static let heatmapLabelInset: CGFloat = 2
-    static let heatmapLegendTop: CGFloat = 12
+    static let heatmapLegendTop: CGFloat = 8
     static let heatmapLegendGap: CGFloat = 5
     static let heatmapLegendSize: CGFloat = 10
     static let heatmapLegendCorner: CGFloat = 3
@@ -177,9 +189,9 @@ enum DailoMetrics {
     static let heatmapMidOpacity: Double = 0.62
     static let heatmapHighOpacity: Double = 1
     static let rateHeaderBottom: CGFloat = 4
-    static let rateListTop: CGFloat = 14
+    static let rateListTop: CGFloat = 8
     static let rateRowGap: CGFloat = 10
-    static let rateListGap: CGFloat = 11
+    static let rateListGap: CGFloat = 3
     static let rateIconSize: CGFloat = 38
     static let rateIconCorner: CGFloat = 12
     static let rateIconSymbol: CGFloat = 17

@@ -43,7 +43,7 @@ final class NotificationActionTests: XCTestCase {
 
         let plan = SnoozePlan.make(info: info, title: "喝水", subtitle: "上午", now: now)
 
-        XCTAssertEqual(plan.fireDate, now.addingTimeInterval(NotificationBudget.snoozeInterval))
+        XCTAssertEqual(plan.fireDate, now.addingTimeInterval(NotificationBudget.snoozeInterval(minutes: 10)))
         XCTAssertTrue(plan.id.hasPrefix(NotificationBudget.snoozeIdentifierPrefix))
         XCTAssertTrue(checkIns.isEmpty)
     }

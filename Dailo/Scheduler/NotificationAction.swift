@@ -39,13 +39,14 @@ struct SnoozePlan: Sendable, Equatable {
         info: ReminderNotificationInfo,
         title: String,
         subtitle: String,
-        now: Date
+        now: Date,
+        minutes: Int = AppSettings().snoozeMinutes
     ) -> SnoozePlan {
         SnoozePlan(
             info: info,
             title: title,
             subtitle: subtitle,
-            fireDate: now.addingTimeInterval(NotificationBudget.snoozeInterval)
+            fireDate: now.addingTimeInterval(NotificationBudget.snoozeInterval(minutes: minutes))
         )
     }
 
