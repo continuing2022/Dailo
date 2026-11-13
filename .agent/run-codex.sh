@@ -1,8 +1,20 @@
 #!/bin/bash
 # 用 codex 非交互模式干活的统一入口。
 # 用法: .agent/run-codex.sh <run-name> <prompt-file> [额外的 codex 参数...]
-# 环境变量: CODEX_MODEL（默认 gpt-5.6-sol）, CODEX_EFFORT（默认 high）
+# 环境变量: CODEX_MODEL（默认 gpt-6.1-sol）, CODEX_EFFORT（默认 high）,
+#           CODEX_BIN（默认：gpt-6.1-sol 用 ChatGPT.app 自带的新版 codex CLI，其余用 PATH 里的 codex）
 set -uo pipefail
+
+CODEX_MODEL="${CODEX_MODEL:-gpt-6.1-sol}"
+CODEX_EFFORT="${CODEX_EFFORT:-high}"
+
+# codex-cli 0.150.1 不支持 gpt-6.1-sol（model_not_found）；ChatGPT.app 自带的
+# 0.167 CLI 支持且与同一 ChatGPT 账号兼容，因此该模型下优先用它。
+APP_CODEX="/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
+if [ -z "${CODEX_BIN:-}" ] && [ "$CODEX_MODEL" = "gpt-6.1-sol" ] && [ -x "$APP_CODEX" ]; then
+  CODEX_BIN="$APP_CODEX"
+fi
+CODEX_BIN="${CODEX_BIN:-codex}"
 
 WS="$(cd "$(dirname "$0")/.." && pwd)"
 export CODEX_HOME="${CODEX_HOME:-/tmp/codex-dsh-home}"
@@ -32,18 +44,19 @@ PROMPT="$(cat "$PROMPT_FILE")"
   echo "### run:      $NAME"
   echo "### started:  $(date -u +%FT%TZ)"
   echo "### prompt:   $PROMPT_FILE"
-  echo "### model:    ${CODEX_MODEL:-gpt-5.6-sol} (effort=${CODEX_EFFORT:-high})"
+  echo "### model:    ${CODEX_MODEL} (effort=${CODEX_EFFORT})"
+  echo "### codex:    ${CODEX_BIN}"
   echo "### workspace:$WS"
 } | tee "$LOG" >&2
 
-CODEX_HOME="$CODEX_HOME" codex exec \
+CODEX_HOME="$CODEX_HOME" "$CODEX_BIN" exec \
   --ignore-user-config \
   --dangerously-bypass-approvals-and-sandbox \
   --skip-git-repo-check \
   --color never \
   -C "$WS" \
-  -m "${CODEX_MODEL:-gpt-5.6-sol}" \
-  -c "model_reasoning_effort=\"${CODEX_EFFORT:-high}\"" \
+  -m "$CODEX_MODEL" \
+  -c "model_reasoning_effort=\"$CODEX_EFFORT\"" \
   -o "$LAST" \
   "$@" \
   "$PROMPT" < /dev/null 2>&1 | tee -a "$LOG"
