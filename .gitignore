@@ -1,0 +1,10 @@
+.DS_Store
+.cache/
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.agent/DerivedData/
+.agent/logs/
+.agent/shots/
+.agent/tmp/

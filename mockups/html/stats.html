@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>统计</title><link rel="stylesheet" href="../css/app.css"></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M4 10.6 12 4l8 6.6V19a1.6 1.6 0 0 1-1.6 1.6H15V15H9v5.6H5.6A1.6 1.6 0 0 1 4 19z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.6" cy="6.5" r="1.1"/><circle cx="4.6" cy="12" r="1.1"/><circle cx="4.6" cy="17.5" r="1.1"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 19.5v-6M12 19.5v-11M19 19.5v-7.5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h6M14 7h6M4 17h10M18 17h2"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></symbol>
+</svg>
+
+<div class="screen">
+  <div class="status">
+    <div class="time">14:20</div>
+    <div class="sig">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7.2" width="3" height="3.8" rx="1"/><rect x="4.6" y="5.2" width="3" height="5.8" rx="1"/><rect x="9.2" y="2.7" width="3" height="8.3" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1 4.1a10.4 10.4 0 0 1 14 0"/><path d="M3.7 6.7a6.5 6.5 0 0 1 8.6 0"/><path d="M6.2 9.2a2.9 2.9 0 0 1 3.6 0"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3.4" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="14.5" height="8" rx="2" fill="currentColor"/><path d="M23 4.2v3.6a1.9 1.9 0 0 0 0-3.6z" fill="currentColor" opacity=".4"/></svg>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="eyebrow">最近 8 周</div>
+    <h1>统计</h1>
+
+    <div class="stat-hero">
+      <div class="stat dark">
+        <div class="k">当前连续</div>
+        <div class="n">12<small>天</small></div>
+        <div class="foot" style="color:rgba(255,255,255,.45)">🔥 本周一天没落</div>
+      </div>
+      <div class="stat">
+        <div class="k">最佳纪录</div>
+        <div class="n">21<small>天</small></div>
+        <div class="foot">10 月 28 日刷新</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;padding:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="font-size:13px;font-weight:600">完成情况</div>
+        <div style="font-size:11px;color:var(--faint)">9月 — 11月</div>
+      </div>
+      <div class="heat">
+        <div class="wk"><span>一</span><span>三</span><span>五</span><span>日</span></div>
+        <div class="cells" id="heat"></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:12px;font-size:10px;color:var(--faint)">
+        <span>少</span>
+        <i style="width:10px;height:10px;border-radius:3px;background:#EFEDE7;display:block"></i>
+        <i style="width:10px;height:10px;border-radius:3px;background:#DCEBE3;display:block"></i>
+        <i style="width:10px;height:10px;border-radius:3px;background:#B7DCC9;display:block"></i>
+        <i style="width:10px;height:10px;border-radius:3px;background:#8CC7AB;display:block"></i>
+        <i style="width:10px;height:10px;border-radius:3px;background:#161616;display:block"></i>
+        <span>多</span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;padding:16px 16px 12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+        <div style="font-size:13px;font-weight:600">按事项</div>
+        <div style="font-size:11px;color:var(--faint)">完成率</div>
+      </div>
+      <div class="rank">
+        <div class="r"><div class="nm">喝水</div><div class="track"><i style="width:94%"></i></div><div class="pc">94%</div></div>
+        <div class="r"><div class="nm">吃维生素</div><div class="track"><i style="width:91%"></i></div><div class="pc">91%</div></div>
+        <div class="r"><div class="nm">写日报</div><div class="track"><i style="width:78%"></i></div><div class="pc">78%</div></div>
+        <div class="r"><div class="nm">健身</div><div class="track"><i style="width:72%"></i></div><div class="pc">72%</div></div>
+        <div class="r"><div class="nm">午后散步</div><div class="track"><i style="width:65%"></i></div><div class="pc">65%</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <div class="tab"><svg><use href="#i-house"/></svg><span>今天</span></div>
+    <div class="tab"><svg><use href="#i-list"/></svg><span>事项</span></div>
+    <div class="tab on"><svg><use href="#i-chart"/></svg><span>统计</span></div>
+    <div class="tab"><svg><use href="#i-sliders"/></svg><span>设置</span></div>
+  </div>
+  <div class="homebar"></div>
+</div>
+
+<script>
+  const cells = document.getElementById('heat');
+  for (let i = 0; i < 56; i++) {
+    const row = i % 7, col = Math.floor(i / 7);
+    let v = (Math.sin(i * 1.7) + Math.cos(i * 0.63)) * 0.5 + 0.5;
+    let lv = Math.floor(v * 5);
+    if (row >= 5) lv = Math.min(lv, 2);
+    if (col === 7 && row > 4) lv = 0;
+    const d = document.createElement('i');
+    d.className = 'c' + (lv ? ' l' + lv : '');
+    cells.appendChild(d);
+  }
+</script>
+</body>
+</html>

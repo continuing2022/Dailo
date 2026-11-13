@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>小组件 · 中</title><link rel="stylesheet" href="../css/app.css"></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.6 9.5 17.6 20 6.4"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.4c3.2 4 6 7 6 10.2a6 6 0 1 1-12 0c0-3.2 2.8-6.2 6-10.2z"/></symbol>
+  <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.6 9.2v5.6M4.3 10.5v3M17.4 9.2v5.6M19.7 10.5v3M6.6 12h10.8"/></symbol>
+</svg>
+
+<div class="home">
+  <div class="status">
+    <div class="time">14:20</div>
+    <div class="sig">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7.2" width="3" height="3.8" rx="1"/><rect x="4.6" y="5.2" width="3" height="5.8" rx="1"/><rect x="9.2" y="2.7" width="3" height="8.3" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1 4.1a10.4 10.4 0 0 1 14 0"/><path d="M3.7 6.7a6.5 6.5 0 0 1 8.6 0"/><path d="M6.2 9.2a2.9 2.9 0 0 1 3.6 0"/><circle cx="8" cy="11" r=".7" fill="currentColor" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3.4" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="14.5" height="8" rx="2" fill="currentColor"/><path d="M23 4.2v3.6a1.9 1.9 0 0 0 0-3.6z" fill="currentColor" opacity=".4"/></svg>
+    </div>
+  </div>
+
+  <div class="wgrid">
+    <div class="widget" style="padding:15px 16px 12px">
+      <div class="w-head">
+        <div style="display:flex;align-items:baseline;gap:8px">
+          <div style="font-size:15px;font-weight:700;letter-spacing:-.02em">今天</div>
+          <div style="font-size:10.5px;color:#7A756B;font-weight:600">2 / 5 已完成</div>
+        </div>
+        <div style="font-size:10.5px;font-weight:600;color:#7A756B">🔥 12 天</div>
+      </div>
+      <div class="w-rows" style="margin-top:11px;gap:9px">
+        <div class="w-row">
+          <div class="wt">15:30</div>
+          <div class="wtile" style="background:var(--sky)"><svg><use href="#i-drop"/></svg></div>
+          <div class="wn">喝水</div>
+          <div class="wc" style="border-color:rgba(20,20,20,.4)"></div>
+        </div>
+        <div class="w-row">
+          <div class="wt">20:00</div>
+          <div class="wtile" style="background:var(--lilac)"><svg><use href="#i-dumbbell"/></svg></div>
+          <div class="wn">健身</div>
+          <div class="wc"></div>
+        </div>
+      </div>
+      <div class="w-foot">
+        <div class="fl">还有 3 件待办</div>
+        <div class="fr">下一件 15:30</div>
+      </div>
+    </div>
+
+    <div class="row4" style="margin-top:24px">
+      <div class="appic" style="background:#161616">
+        <div style="width:34px;height:34px;border:3px solid #BCEBD8;border-radius:50%;display:grid;place-items:center">
+          <svg width="16" height="16" viewBox="0 0 24 24" style="fill:none;stroke:#BCEBD8;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M5 12.5 10 17.5 19 7"/></svg>
+        </div>
+      </div>
+      <div class="appic" style="background:linear-gradient(150deg,#F3C08B,#E8975F)">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><rect x="3.5" y="5" width="17" height="14" rx="4"/><circle cx="12" cy="12" r="3.4"/></svg>
+      </div>
+      <div class="appic" style="background:linear-gradient(150deg,#8FB7D6,#5E85A8)">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 18.5 9.5 11l4 5 2.5-3.5 4 6z"/><circle cx="16.5" cy="7.5" r="1.6"/></svg>
+      </div>
+      <div class="appic" style="background:linear-gradient(150deg,#C9A7D8,#9E76B4)">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M9 18V6.5l10-2V16"/><circle cx="6.6" cy="18" r="2.4"/><circle cx="16.6" cy="16" r="2.4"/></svg>
+      </div>
+    </div>
+
+    <div class="row4" style="margin-top:22px">
+      <div class="appic" style="background:linear-gradient(150deg,#A9D8C6,#74B49C)">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2.5h5.5A2.5 2.5 0 0 1 20 10v7.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>
+      </div>
+      <div class="appic" style="background:linear-gradient(150deg,#F2B6B6,#D97E7E)">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 20s-7-4.6-7-9.4A3.9 3.9 0 0 1 12 7a3.9 3.9 0 0 1 7 3.6C19 15.4 12 20 12 20z"/></svg>
+      </div>
+      <div class="appic" style="background:linear-gradient(150deg,#B9C6E8,#8494C4)">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="m4.5 7.5 7.5 5.5 7.5-5.5"/></svg>
+      </div>
+      <div class="appic" style="background:linear-gradient(150deg,#E8C58A,#C79A57)">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>
+      </div>
+    </div>
+
+    <div class="row4" style="margin-top:22px">
+      <div class="appic" style="background:linear-gradient(150deg,#E7D3F0,#B79BC9)"></div>
+      <div class="appic" style="background:linear-gradient(150deg,#C7E0C9,#8FBF95)"></div>
+      <div class="appic" style="background:linear-gradient(150deg,#F0D6C3,#D3A98C)"></div>
+      <div class="appic" style="background:linear-gradient(150deg,#AEC9D8,#7C9CB0)"></div>
+    </div>
+
+    <div class="row4" style="margin-top:22px">
+      <div class="appic" style="background:linear-gradient(150deg,#D9E3F0,#A9BCCD)"></div>
+      <div class="appic" style="background:linear-gradient(150deg,#F4DCC8,#D6B394)"></div>
+      <div class="appic" style="background:linear-gradient(150deg,#D8E8D8,#A8C6A8)"></div>
+      <div class="appic" style="background:linear-gradient(150deg,#EBD8E4,#C7A6BA)"></div>
+    </div>
+
+    <div class="row4" style="margin-top:22px">
+      <div class="appic" style="background:linear-gradient(150deg,#D9E3F0,#A9BCCD)"></div>
+      <div class="appic" style="background:linear-gradient(150deg,#F4DCC8,#D6B394)"></div>
+      <div class="appic" style="background:linear-gradient(150deg,#D8E8D8,#A8C6A8)"></div>
+      <div class="appic" style="background:linear-gradient(150deg,#EBD8E4,#C7A6BA)"></div>
+    </div>
+  </div>
+
+  <div class="pagedots"><i class="on"></i><i></i><i></i></div>
+  <div class="dock">
+    <div class="appic" style="background:linear-gradient(150deg,#A9D8C6,#74B49C)"></div>
+    <div class="appic" style="background:linear-gradient(150deg,#8FB7D6,#5E85A8)"></div>
+    <div class="appic" style="background:linear-gradient(150deg,#F3C08B,#E8975F)"></div>
+    <div class="appic" style="background:linear-gradient(150deg,#C9A7D8,#9E76B4)"></div>
+  </div>
+</div>
+</body>
+</html>
