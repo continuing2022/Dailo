@@ -3,6 +3,7 @@ import SwiftUI
 struct TodaySections: View {
     let sections: [TodaySection]
     let onStatusTap: (TodayOccurrence) -> Void
+    let onSkipToggle: (ReminderTask) -> Void
     let onEdit: (UUID) -> Void
     let onDelete: (ReminderTask) -> Void
 
@@ -15,7 +16,7 @@ struct TodaySections: View {
                             .font(DailoFont.sectionTitle)
                             .foregroundStyle(Color.dailoMuted)
                         Spacer()
-                        Text("\(section.handledCount) / \(section.rows.count)")
+                        Text("\(section.handledCount) / \(section.countedRows.count)")
                             .font(DailoFont.sectionCount)
                             .foregroundStyle(Color.dailoFaint)
                             .monospacedDigit()
@@ -33,6 +34,7 @@ struct TodaySections: View {
                             TodayTaskRow(
                                 occurrence: row,
                                 onStatusTap: { onStatusTap(row) },
+                                onSkipToggle: { onSkipToggle(row.task) },
                                 onEdit: { onEdit(row.task.id) },
                                 onDelete: { onDelete(row.task) }
                             )

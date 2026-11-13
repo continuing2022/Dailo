@@ -31,12 +31,32 @@ struct RootView: View {
     @State private var editorRoute: TaskEditorRoute?
     @State private var didHandleLaunchArgument = false
     let initialEditorArgument: String?
+    let initialTab: AppTab
+    let widgetPreview: WidgetPreviewSize?
 
-    init(initialEditorArgument: String? = nil) {
+    init(
+        initialEditorArgument: String? = nil,
+        initialTab: AppTab = .today,
+        widgetPreview: WidgetPreviewSize? = nil
+    ) {
         self.initialEditorArgument = initialEditorArgument
+        self.initialTab = initialTab
+        self.widgetPreview = widgetPreview
+        _selectedTab = State(initialValue: initialTab)
     }
 
     var body: some View {
+        Group {
+            if let widgetPreview {
+                WidgetPreviewView(size: widgetPreview)
+            } else {
+                mainContent
+            }
+        }
+        .onOpenURL(perform: handleURL)
+    }
+
+    private var mainContent: some View {
         GeometryReader { proxy in
             ZStack(alignment: .bottom) {
                 DailoBackground()
@@ -48,9 +68,12 @@ struct RootView: View {
                             onEdit: { editorRoute = .edit($0) }
                         )
                     case .tasks:
-                        PlaceholderView(title: AppTab.tasks.title)
+                        TasksView(
+                            onAdd: { editorRoute = .new },
+                            onEdit: { editorRoute = .edit($0) }
+                        )
                     case .stats:
-                        PlaceholderView(title: AppTab.stats.title)
+                        StatsView()
                     case .settings:
                         PlaceholderView(title: AppTab.settings.title)
                     }
@@ -74,6 +97,11 @@ struct RootView: View {
                 .presentationBackground(.clear)
         }
         .onAppear(perform: handleLaunchArgument)
+    }
+
+    private func handleURL(_ url: URL) {
+        guard url.scheme == "dailo", url.host == "today" else { return }
+        selectedTab = .today
     }
 
     private func task(for route: TaskEditorRoute) -> ReminderTask? {

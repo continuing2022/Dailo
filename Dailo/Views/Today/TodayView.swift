@@ -17,11 +17,11 @@ struct TodayView: View {
             && presentation.completedCount == presentation.totalCount
             ? presentation.dateKey
             : presentation.dateKey.advanced(by: -1)
-        return StreakCalculator.global(
+        return StreakCalculator.globalStreak(
             tasks: store.data.tasks,
             checkIns: store.data.checkIns,
-            through: throughDate
-        ).current
+            asOf: throughDate
+        )
     }
 
     var body: some View {
@@ -45,6 +45,7 @@ struct TodayView: View {
                     TodaySections(
                         sections: presentation.sections,
                         onStatusTap: toggle,
+                        onSkipToggle: toggleSkip,
                         onEdit: onEdit,
                         onDelete: { taskPendingDeletion = $0 }
                     )
@@ -124,6 +125,20 @@ struct TodayView: View {
             errorMessage = error.localizedDescription
         }
     }
+
+    private func toggleSkip(_ task: ReminderTask) {
+        var updated = task
+        if updated.skips.contains(presentation.dateKey) {
+            updated.skips.remove(presentation.dateKey)
+        } else {
+            updated.skips.insert(presentation.dateKey)
+        }
+        do {
+            try store.upsertTask(updated)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
 }
 
 private struct TodayHeader: View {
@@ -153,6 +168,8 @@ private struct TodayHeader: View {
                         .background(Color.dailoInk, in: Circle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier(DailoAccessibilityID.todayAdd)
+                .accessibilityLabel("添加事项")
                 .padding(.bottom, DailoMetrics.plusBottom)
             }
             Text("还有 \(remaining) 件要做")

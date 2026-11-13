@@ -31,7 +31,7 @@ enum NotificationPlanner {
         let earliestFireDate = now.addingTimeInterval(NotificationBudget.expirationGraceSeconds)
         var reminders: [PlannedReminder] = []
 
-        for offset in 0...NotificationBudget.rollingWindowDays {
+        for offset in 0..<NotificationBudget.rollingWindowDays {
             let dateKey = firstDate.advanced(by: offset, calendar: calendar)
             for task in tasks {
                 let notificationCompletion = checkIns.contains {

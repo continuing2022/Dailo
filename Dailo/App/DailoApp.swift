@@ -7,7 +7,10 @@ struct DailoApp: App {
     @StateObject private var store: Store
     @StateObject private var notificationCoordinator: NotificationCoordinator
     private let initialEditorArgument: String?
+    private let initialTab: AppTab
     private let shouldDumpNotifications: Bool
+    private let widgetPreview: WidgetPreviewSize?
+    private let shouldRunNotifications: Bool
 
     init() {
         let options = AppLaunchOptions(arguments: ProcessInfo.processInfo.arguments)
@@ -17,7 +20,25 @@ struct DailoApp: App {
                 now: DemoData.now(hour: options.demoHour, minute: options.demoMinute)
             )
             : SystemNowProvider()
-        let store = Store(nowProvider: provider, demoMode: isDemo)
+        let storageURL = options.uiTestReset ? options.prepareUITestStorage() : nil
+        let store = Store(storageURL: storageURL, nowProvider: provider, demoMode: isDemo)
+        if options.uiTestSeedHabit {
+            let task = ReminderTask(
+                title: "晨间散步",
+                iconName: "figure.walk",
+                colorName: .peach,
+                sortIndex: 0,
+                repeat: .daily,
+                slots: [TimeSlot(hour: 9, minute: 0)],
+                createdAt: provider.now
+            )
+            store.replaceData(DailoData(tasks: [task]))
+            do {
+                try store.save()
+            } catch {
+                print("UI test seed failed: \(error.localizedDescription)")
+            }
+        }
         if options.isStress {
             store.replaceData(DemoData.makeStress())
             do {
@@ -26,11 +47,14 @@ struct DailoApp: App {
                 print("Stress data save failed: \(error.localizedDescription)")
             }
         }
-        let coordinator = NotificationCoordinator(store: store)
+        let coordinator = NotificationCoordinator(store: store, enabled: !isDemo)
         _store = StateObject(wrappedValue: store)
         _notificationCoordinator = StateObject(wrappedValue: coordinator)
         initialEditorArgument = options.editorArgument
+        initialTab = options.initialTab
         shouldDumpNotifications = options.shouldDumpNotifications
+        widgetPreview = options.widgetPreview
+        shouldRunNotifications = !isDemo
         BackgroundRefreshManager.shared.configure {
             await coordinator.rescheduleNow()
             return true
@@ -39,11 +63,16 @@ struct DailoApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView(initialEditorArgument: initialEditorArgument)
+            RootView(
+                initialEditorArgument: initialEditorArgument,
+                initialTab: initialTab,
+                widgetPreview: widgetPreview
+            )
                 .environmentObject(store)
                 .environmentObject(notificationCoordinator)
                 .preferredColorScheme(.light)
                 .task {
+                    guard shouldRunNotifications else { return }
                     if shouldDumpNotifications {
                         await notificationCoordinator.prepareDebugAuthorization()
                     }
@@ -62,9 +91,13 @@ struct DailoApp: App {
                 .onChange(of: scenePhase) { _, phase in
                     switch phase {
                     case .active:
-                        Task {
-                            await notificationCoordinator.refreshAuthorization()
-                            await notificationCoordinator.rescheduleNow()
+                        store.reloadIfChangedExternally()
+                        store.refreshWidget()
+                        if shouldRunNotifications {
+                            Task {
+                                await notificationCoordinator.refreshAuthorization()
+                                await notificationCoordinator.rescheduleNow()
+                            }
                         }
                         BackgroundRefreshManager.shared.submit()
                     case .background:
@@ -86,11 +119,28 @@ private struct AppLaunchOptions {
     let demoMinute: Int
     let isStress: Bool
     let shouldDumpNotifications: Bool
+    let initialTab: AppTab
+    let uiTestReset: Bool
+    let uiTestSeedHabit: Bool
+    let widgetPreview: WidgetPreviewSize?
 
     init(arguments: [String]) {
         let notificationDebug = arguments.contains("--debug-notifications")
         isStress = arguments.contains("--stress=20x5")
-        isDemo = arguments.contains("--demo-data") || isStress
+        let preview = arguments
+            .first { $0.hasPrefix("--widget-preview=") }
+            .flatMap { WidgetPreviewSize(rawValue: String($0.dropFirst("--widget-preview=".count))) }
+        widgetPreview = preview
+        isDemo = arguments.contains("--demo-data") || isStress || preview != nil
+        uiTestReset = arguments.contains("--ui-test-reset")
+        uiTestSeedHabit = arguments.contains("--ui-test-seed=habit")
+        let tab = arguments.first { $0.hasPrefix("--tab=") }.map { String($0.dropFirst("--tab=".count)) }
+        switch tab {
+        case "tasks": initialTab = .tasks
+        case "stats": initialTab = .stats
+        case "settings": initialTab = .settings
+        default: initialTab = .today
+        }
         shouldDumpNotifications = arguments.contains("--dump-notifications")
             && (isDemo || notificationDebug)
         editorArgument = arguments
@@ -109,5 +159,18 @@ private struct AppLaunchOptions {
             demoHour = 14
             demoMinute = 20
         }
+    }
+
+    func prepareUITestStorage(fileManager: FileManager = .default) -> URL {
+        let directory = fileManager.temporaryDirectory.appendingPathComponent("ui-test", isDirectory: true)
+        do {
+            if fileManager.fileExists(atPath: directory.path) {
+                try fileManager.removeItem(at: directory)
+            }
+            try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+        } catch {
+            print("UI test storage reset failed: \(error.localizedDescription)")
+        }
+        return directory.appendingPathComponent("store.json")
     }
 }

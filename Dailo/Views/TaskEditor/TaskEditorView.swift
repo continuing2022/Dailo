@@ -56,7 +56,7 @@ struct TaskEditorView: View {
             }
         }
         .confirmationDialog("确定删除这个事项？", isPresented: $confirmsDeletion, titleVisibility: .visible) {
-            Button("删除事项", role: .destructive, action: deleteTask)
+            Button("删除", role: .destructive, action: deleteTask)
             Button("取消", role: .cancel) {}
         } message: {
             Text("相关打卡记录也会一并删除，此操作无法撤销。")
@@ -78,6 +78,7 @@ struct TaskEditorView: View {
                 .background(Color.dailoInk, in: Capsule())
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier(DailoAccessibilityID.editorSave)
         .disabled(!state.isValid)
         .opacity(state.isValid ? 1 : DailoMetrics.editorDisabledOpacity)
         .padding(.top, DailoMetrics.editorSaveTop)
@@ -89,6 +90,7 @@ struct TaskEditorView: View {
         }
         .font(DailoFont.editorAction)
         .foregroundStyle(Color.dailoDanger)
+        .accessibilityIdentifier(DailoAccessibilityID.editorDelete)
         .padding(.top, DailoMetrics.editorDeleteTop)
     }
 

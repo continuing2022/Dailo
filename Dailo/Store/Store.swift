@@ -24,8 +24,10 @@ final class Store: ObservableObject {
     let storageURL: URL
     private let fileManager: FileManager
     private let demoMarkerURL: URL
+    private let widgetRefresher: WidgetRefresher
     private var notificationMutationHandler: (() -> Void)?
     private var firstTaskSavedHandler: (() -> Void)?
+    private var lastKnownModificationDate: Date?
 
     init(
         storageURL: URL? = nil,
@@ -41,9 +43,13 @@ final class Store: ObservableObject {
             : standardURL
         self.storageURL = resolvedURL
         demoMarkerURL = resolvedURL.deletingPathExtension().appendingPathExtension("seeded")
+        widgetRefresher = WidgetRefresher(
+            snapshotURL: resolvedURL.deletingLastPathComponent().appendingPathComponent("snapshot.json")
+        )
         prepareDirectory()
         load()
         if demoMode { seedDemoDataIfNeeded() }
+        refreshWidget()
     }
 
     var now: Date { nowProvider.now }
@@ -157,11 +163,14 @@ final class Store: ObservableObject {
 
     func save() throws {
         do {
+            StreakRecorder.observe(data: &data, today: DateKey(containing: now))
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.sortedKeys]
             encoder.dateEncodingStrategy = .iso8601
             let encoded = try encoder.encode(data)
             try encoded.write(to: storageURL, options: .atomic)
+            lastKnownModificationDate = modificationDate()
+            refreshWidget()
         } catch {
             record("保存数据失败：\(error.localizedDescription)")
             throw error
@@ -181,6 +190,7 @@ final class Store: ObservableObject {
                 throw StoreReadError.unsupportedSchema(decoded.schemaVersion)
             }
             data = decoded
+            lastKnownModificationDate = modificationDate()
         } catch {
             recoverCorruptFile(reason: error)
         }
@@ -228,6 +238,27 @@ final class Store: ObservableObject {
         issues.append(StoreIssue(message: message, occurredAt: now))
     }
 
+    @discardableResult
+    func reloadIfChangedExternally() -> Bool {
+        guard let modified = modificationDate() else { return false }
+        if let known = lastKnownModificationDate, modified <= known { return false }
+        load()
+        return true
+    }
+
+    func refreshWidget() {
+        do {
+            try widgetRefresher.refresh(data: data, now: now)
+        } catch {
+            record("更新小组件失败：\(error.localizedDescription)")
+        }
+    }
+
+    private func modificationDate() -> Date? {
+        let attributes = try? fileManager.attributesOfItem(atPath: storageURL.path)
+        return attributes?[.modificationDate] as? Date
+    }
+
     private func validate(taskID: UUID, slotID: UUID) throws {
         guard let task = data.tasks.first(where: { $0.id == taskID }) else {
             throw StoreMutationError.taskNotFound
@@ -238,10 +269,7 @@ final class Store: ObservableObject {
     }
 
     private static func defaultStorageURL(fileManager: FileManager) -> URL {
-        let directory = fileManager.containerURL(forSecurityApplicationGroupIdentifier: appGroupIdentifier)
-            ?? fileManager.urls(for: .documentDirectory, in: .userDomainMask).first
-            ?? fileManager.temporaryDirectory.appendingPathComponent("Dailo", isDirectory: true)
-        return directory.appendingPathComponent("store.json")
+        WidgetStorage.storeURL(fileManager: fileManager)
     }
 }
 

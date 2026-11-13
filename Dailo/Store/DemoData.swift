@@ -15,8 +15,21 @@ enum DemoData {
             ReminderTask(title: "吃维生素", iconName: "pill", colorName: .mint, sortIndex: 0, repeat: .daily, slots: [TimeSlot(hour: 7, minute: 30)], createdAt: createdAt),
             ReminderTask(title: "写日报", iconName: "doc.text", colorName: .butter, sortIndex: 1, repeat: .weekdays, slots: [TimeSlot(hour: 9, minute: 0)], createdAt: createdAt),
             ReminderTask(title: "午后散步", iconName: "figure.walk", colorName: .peach, sortIndex: 2, repeat: .daily, slots: [TimeSlot(hour: 12, minute: 30)], createdAt: createdAt),
-            ReminderTask(title: "喝水", iconName: "drop", colorName: .sky, sortIndex: 3, repeat: .daily, slots: [TimeSlot(hour: 15, minute: 30)], createdAt: createdAt),
-            ReminderTask(title: "健身", iconName: "dumbbell", colorName: .lilac, sortIndex: 4, repeat: .custom([.monday, .wednesday, .friday]), slots: [TimeSlot(hour: 20, minute: 0)], createdAt: createdAt)
+            ReminderTask(
+                title: "喝水",
+                iconName: "drop",
+                colorName: .sky,
+                sortIndex: 3,
+                repeat: .daily,
+                slots: [
+                    TimeSlot(hour: 9, minute: 0),
+                    TimeSlot(hour: 15, minute: 30),
+                    TimeSlot(hour: 21, minute: 0)
+                ],
+                createdAt: createdAt
+            ),
+            ReminderTask(title: "健身", iconName: "dumbbell", colorName: .lilac, sortIndex: 4, repeat: .custom([.monday, .wednesday, .friday]), slots: [TimeSlot(hour: 20, minute: 0)], createdAt: createdAt),
+            ReminderTask(title: "拉伸", iconName: "figure.flexibility", colorName: .rose, sortIndex: 5, repeat: .daily, slots: [TimeSlot(hour: 22, minute: 30)], createdAt: createdAt)
         ]
 
         var checkIns: [CheckIn] = []
@@ -25,15 +38,40 @@ enum DemoData {
                 checkIns.append(checkIn(task: task, slot: slot, date: today, calendar: calendar))
             }
         }
-        for offset in 1...12 {
+        for offset in 1...55 {
             let date = today.advanced(by: -offset, calendar: calendar)
-            for task in tasks {
+            let scheduled = tasks.filter { !$0.occurringSlots(on: date, calendar: calendar).isEmpty }
+            let completedCount = historicalCompletedCount(offset: offset, total: scheduled.count)
+            for task in scheduled.prefix(completedCount) {
                 for slot in task.occurringSlots(on: date, calendar: calendar) {
                     checkIns.append(checkIn(task: task, slot: slot, date: date, calendar: calendar))
                 }
             }
         }
-        return DailoData(tasks: tasks, checkIns: checkIns)
+        return DailoData(
+            tasks: tasks,
+            checkIns: checkIns,
+            stats: DailoStats(
+                bestStreak: 21,
+                bestStreakDate: DateKey(year: 2026, month: 10, day: 28)
+            )
+        )
+    }
+
+    private static func historicalCompletedCount(offset: Int, total: Int) -> Int {
+        guard offset > 12 else { return total }
+        switch offset % 8 {
+        case 0:
+            return total
+        case 1, 2, 7:
+            return Int((Double(total) * 0.7).rounded(.up))
+        case 3, 4:
+            return Int((Double(total) * 0.4).rounded(.up))
+        case 5:
+            return min(2, total)
+        default:
+            return 0
+        }
     }
 
     static func makeStress(calendar: Calendar = .current) -> DailoData {

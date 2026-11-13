@@ -1,6 +1,4 @@
-import CoreText
 import SwiftUI
-import UIKit
 
 struct TodayHero: View {
     let presentation: TodayPresentation
@@ -24,18 +22,17 @@ struct TodayHero: View {
                 }
                 Spacer()
                 HStack(spacing: DailoMetrics.heroChipGap) {
-                    FlameEmoji()
-                        .frame(
-                            width: DailoMetrics.heroFlameSize,
-                            height: DailoMetrics.heroFlameSize
-                        )
+                    DailoFlame(size: DailoMetrics.heroFlameSize)
                     Text("\(streak) 天")
                         .font(DailoFont.chip)
                         .foregroundStyle(Color.white)
                 }
-                    .padding(.horizontal, DailoMetrics.heroChipHorizontal)
-                    .padding(.vertical, DailoMetrics.heroChipVertical)
-                    .background(Color.white.opacity(DailoMetrics.chipOpacity), in: Capsule())
+                .accessibilityElement(children: .ignore)
+                .accessibilityIdentifier(DailoAccessibilityID.heroStreak)
+                .accessibilityValue("\(streak)")
+                .padding(.horizontal, DailoMetrics.heroChipHorizontal)
+                .padding(.vertical, DailoMetrics.heroChipVertical)
+                .background(Color.white.opacity(DailoMetrics.chipOpacity), in: Capsule())
             }
 
             progressBar
@@ -75,6 +72,9 @@ struct TodayHero: View {
         }
         .foregroundStyle(Color.white)
         .monospacedDigit()
+        .accessibilityElement(children: .ignore)
+        .accessibilityIdentifier(DailoAccessibilityID.heroCompleted)
+        .accessibilityValue("\(presentation.completedCount)/\(presentation.totalCount)")
     }
 
     private var progressBar: some View {
@@ -102,33 +102,18 @@ struct TodayHero: View {
                     .foregroundStyle(Color.white.opacity(DailoMetrics.heroFractionOpacity))
             }
             .monospacedDigit()
+        } else if presentation.allSkipped {
+            Text("今天已全部跳过")
+                .font(DailoFont.heroNext)
+                .foregroundStyle(Color.white)
+        } else if presentation.rows.isEmpty {
+            Text("今天没有安排")
+                .font(DailoFont.heroNext)
+                .foregroundStyle(Color.white)
         } else {
             Text("今天已全部完成")
                 .font(DailoFont.heroNext)
                 .foregroundStyle(Color.white)
         }
     }
-}
-
-private struct FlameEmoji: UIViewRepresentable {
-    func makeUIView(context: Context) -> UILabel {
-        let label = UILabel()
-        let value = "🔥"
-        let baseFont = CTFontCreateWithName(
-            UIFont.systemFont(ofSize: DailoMetrics.heroFlameSize).fontName as CFString,
-            DailoMetrics.heroFlameSize,
-            nil
-        )
-        let emojiFont = CTFontCreateForString(
-            baseFont,
-            value as CFString,
-            CFRange(location: 0, length: value.utf16.count)
-        )
-        label.attributedText = NSAttributedString(string: value, attributes: [.font: emojiFont])
-        label.adjustsFontSizeToFitWidth = true
-        label.textAlignment = .center
-        return label
-    }
-
-    func updateUIView(_ uiView: UILabel, context: Context) {}
 }

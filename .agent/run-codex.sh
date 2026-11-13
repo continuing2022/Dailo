@@ -16,6 +16,16 @@ LAST="$WS/.agent/logs/${TS}-${NAME}.last.md"
 mkdir -p "$WS/.agent/logs"
 cd "$WS" || exit 1
 
+# 每次运行前从用户自己的 ~/.codex/auth.json 同步最新 token。
+# 原因：DSH 沙箱下 ~/.codex 不可写，codex 初始化会失败，所以用 /tmp 里的副本；
+# 但 refresh token 会轮换，两份副本各刷一次就会互相吊销（2026-11-13 踩过），
+# 因此统一以用户的 auth.json 为准，启动时覆盖副本。
+if [ -f "$HOME/.codex/auth.json" ]; then
+  mkdir -p "$CODEX_HOME"
+  cp "$HOME/.codex/auth.json" "$CODEX_HOME/auth.json" 2>/dev/null \
+    && chmod 600 "$CODEX_HOME/auth.json" 2>/dev/null
+fi
+
 PROMPT="$(cat "$PROMPT_FILE")"
 
 {

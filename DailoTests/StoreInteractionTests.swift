@@ -101,6 +101,38 @@ final class StoreInteractionTests: XCTestCase {
         XCTAssertEqual(after.completedCount, 1)
     }
 
+    func testSkipRemovesTaskFromPendingAndCancelRestoresIt() throws {
+        let context = try makeStore(hour: 8)
+        defer { try? FileManager.default.removeItem(at: context.directory) }
+        var task = try TestFixtures.task(slots: [TimeSlot(hour: 9, minute: 0)])
+        context.store.replaceData(DailoData(tasks: [task]))
+        let dateKey = DateKey(containing: context.now, calendar: TestFixtures.calendar)
+        task.skips.insert(dateKey)
+
+        try context.store.upsertTask(task)
+        let skipped = TodayPresentationBuilder.build(
+            data: context.store.data,
+            now: context.now,
+            calendar: TestFixtures.calendar
+        )
+
+        XCTAssertTrue(skipped.rows.allSatisfy { $0.state == .skipped })
+        XCTAssertNil(skipped.next)
+        XCTAssertEqual(skipped.totalCount, 0)
+        XCTAssertTrue(skipped.allSkipped)
+        XCTAssertEqual(skipped.sections.first?.countedRows.count, 0)
+
+        task.skips.remove(dateKey)
+        try context.store.upsertTask(task)
+        let restored = TodayPresentationBuilder.build(
+            data: context.store.data,
+            now: context.now,
+            calendar: TestFixtures.calendar
+        )
+        XCTAssertEqual(restored.next?.task.id, task.id)
+        XCTAssertEqual(restored.totalCount, 1)
+    }
+
     private func makeStore(hour: Int = 14) throws -> (store: Store, directory: URL, now: Date) {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("DailoInteractionTests-\(UUID().uuidString)", isDirectory: true)

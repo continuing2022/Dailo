@@ -5,7 +5,7 @@ final class NotificationPlannerTests: XCTestCase {
     func testSevenDayWindowIncludesFinalMinuteAndExcludesNextDay() throws {
         let now = try TestFixtures.date(2026, 1, 1, 4)
         let firstDate = DateKey(containing: now, calendar: TestFixtures.calendar)
-        let includedDate = firstDate.advanced(by: NotificationBudget.rollingWindowDays, calendar: TestFixtures.calendar)
+        let includedDate = firstDate.advanced(by: NotificationBudget.rollingWindowDays - 1, calendar: TestFixtures.calendar)
         let excludedDate = includedDate.advanced(by: 1, calendar: TestFixtures.calendar)
         let included = try TestFixtures.task(
             title: "第七天",
@@ -98,6 +98,25 @@ final class NotificationPlannerTests: XCTestCase {
         )
 
         XCTAssertFalse(plans.contains { $0.taskID == task.id && $0.dateKey == dateKey })
+    }
+
+    func testCancelSkipRestoresScheduledSlots() throws {
+        let now = try TestFixtures.date(2026, 1, 2, 6)
+        let dateKey = DateKey(containing: now, calendar: TestFixtures.calendar)
+        var task = try TestFixtures.task(
+            slots: [TimeSlot(hour: 9, minute: 0)],
+            skips: [dateKey]
+        )
+        task.skips.remove(dateKey)
+
+        let plans = NotificationPlanner.plan(
+            tasks: [task],
+            checkIns: [],
+            now: now,
+            calendar: TestFixtures.calendar
+        )
+
+        XCTAssertTrue(plans.contains { $0.taskID == task.id && $0.dateKey == dateKey })
     }
 
     func testNotificationCompletionSuppressesRemainingTaskSlotsForDate() throws {

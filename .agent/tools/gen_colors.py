@@ -21,6 +21,7 @@ COLOR_API = (
     ("faint", "dailoFaint"),
     ("line", "dailoLine"),
     ("line2", "dailoLine2"),
+    ("heatmapEmpty", "dailoHeatmapEmpty"),
     ("dark", "dailoDark"),
     ("mint", "dailoMint"),
     ("butter", "dailoButter"),

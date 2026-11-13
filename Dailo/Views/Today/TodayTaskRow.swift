@@ -3,6 +3,7 @@ import SwiftUI
 struct TodayTaskRow: View {
     let occurrence: TodayOccurrence
     let onStatusTap: () -> Void
+    let onSkipToggle: () -> Void
     let onEdit: () -> Void
     let onDelete: () -> Void
 
@@ -13,27 +14,31 @@ struct TodayTaskRow: View {
                 .foregroundStyle(timeColor)
                 .monospacedDigit()
                 .frame(width: DailoMetrics.timeWidth, alignment: .leading)
-
             taskIcon
-
             VStack(alignment: .leading, spacing: DailoMetrics.detailTop) {
                 Text(occurrence.task.title)
                     .font(DailoFont.cardTitle)
                     .tracking(DailoFont.cardTitleTracking)
-                    .foregroundStyle(occurrence.state == .done ? Color.dailoMuted : Color.dailoInk)
+                    .foregroundStyle(isDeemphasized ? Color.dailoMuted : Color.dailoInk)
                     .lineLimit(1)
                 detail
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-
             statusControl
         }
         .padding(.horizontal, DailoMetrics.rowHorizontal)
         .frame(height: DailoMetrics.rowHeight)
         .background(rowBackground)
         .contentShape(Rectangle())
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(DailoAccessibilityID.todayRow(occurrence.task.title))
         .contextMenu {
             Button("编辑", systemImage: "pencil", action: onEdit)
+            Button(
+                occurrence.state == .skipped ? "取消跳过" : "今天跳过",
+                systemImage: occurrence.state == .skipped ? "arrow.uturn.backward" : "forward",
+                action: onSkipToggle
+            )
             Button("删除", systemImage: "trash", role: .destructive, action: onDelete)
         }
     }
@@ -47,8 +52,8 @@ struct TodayTaskRow: View {
                 occurrence.task.colorName.color,
                 in: RoundedRectangle(cornerRadius: DailoMetrics.iconCorner, style: .continuous)
             )
-            .saturation(occurrence.state == .done ? DailoMetrics.doneIconOpacity : 1)
-            .opacity(occurrence.state == .done ? DailoMetrics.doneIconOpacity : 1)
+            .saturation(isDeemphasized ? DailoMetrics.doneIconOpacity : 1)
+            .opacity(isDeemphasized ? DailoMetrics.doneIconOpacity : 1)
     }
 
     private var detail: some View {
@@ -68,29 +73,41 @@ struct TodayTaskRow: View {
 
     @ViewBuilder
     private var statusControl: some View {
-        Button(action: onStatusTap) {
-            switch occurrence.state {
-            case .done:
-                Image(systemName: "checkmark")
-                    .font(.system(size: DailoMetrics.checkSize, weight: .bold))
-                    .foregroundStyle(Color.white)
-                    .frame(width: DailoMetrics.statusSize, height: DailoMetrics.statusSize)
-                    .background(Color.dailoInk, in: Circle())
-            case .missed:
-                Text("补勾")
-                    .font(DailoFont.badge)
-                    .foregroundStyle(Color.dailoInk)
-                    .padding(.horizontal, DailoMetrics.badgeHorizontal)
-                    .padding(.vertical, DailoMetrics.badgeVertical)
-                    .background(Color.dailoPeach, in: Capsule())
-            case .next, .pending:
-                Circle()
-                    .stroke(Color.dailoLine2, lineWidth: DailoMetrics.statusStroke)
-                    .frame(width: DailoMetrics.statusSize, height: DailoMetrics.statusSize)
-            }
+        if occurrence.state == .skipped {
+            Text("已跳过")
+                .font(DailoFont.badge)
+                .foregroundStyle(Color.dailoFaint)
+        } else {
+            Button(action: onStatusTap) { activeStatusControl }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier(DailoAccessibilityID.todayStatus(occurrence.task.title))
+                .accessibilityLabel(statusAccessibilityLabel)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(statusAccessibilityLabel)
+    }
+
+    @ViewBuilder
+    private var activeStatusControl: some View {
+        switch occurrence.state {
+        case .done:
+            Image(systemName: "checkmark")
+                .font(.system(size: DailoMetrics.checkSize, weight: .bold))
+                .foregroundStyle(Color.white)
+                .frame(width: DailoMetrics.statusSize, height: DailoMetrics.statusSize)
+                .background(Color.dailoInk, in: Circle())
+        case .missed:
+            Text("补勾")
+                .font(DailoFont.badge)
+                .foregroundStyle(Color.dailoInk)
+                .padding(.horizontal, DailoMetrics.badgeHorizontal)
+                .padding(.vertical, DailoMetrics.badgeVertical)
+                .background(Color.dailoPeach, in: Capsule())
+        case .next, .pending:
+            Circle()
+                .stroke(Color.dailoLine2, lineWidth: DailoMetrics.statusStroke)
+                .frame(width: DailoMetrics.statusSize, height: DailoMetrics.statusSize)
+        case .skipped:
+            EmptyView()
+        }
     }
 
     private var rowBackground: some View {
@@ -106,9 +123,8 @@ struct TodayTaskRow: View {
             )
     }
 
-    private var timeColor: Color {
-        occurrence.state == .done ? .dailoFaint : .dailoMuted
-    }
+    private var timeColor: Color { isDeemphasized ? .dailoFaint : .dailoMuted }
+    private var isDeemphasized: Bool { occurrence.state == .done || occurrence.state == .skipped }
 
     private var statusAccessibilityLabel: String {
         let prefix = occurrence.state == .done ? "取消打卡" : "打卡"
@@ -117,10 +133,10 @@ struct TodayTaskRow: View {
 
     private var stateSuffix: String? {
         switch occurrence.state {
-        case .done: nil
+        case .done, .pending: nil
         case .missed: "已错过"
         case .next: "下一件"
-        case .pending: nil
+        case .skipped: "已跳过"
         }
     }
 }

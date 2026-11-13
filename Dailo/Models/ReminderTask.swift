@@ -39,10 +39,14 @@ struct ReminderTask: Identifiable, Codable, Sendable, Equatable {
     func occurringSlots(on dateKey: DateKey, calendar: Calendar = .current) -> [TimeSlot] {
         guard !isArchived,
               !skips.contains(dateKey),
-              dateKey >= DateKey(containing: createdAt, calendar: calendar),
-              `repeat`.occurs(on: dateKey, calendar: calendar) else {
+              isScheduled(on: dateKey, calendar: calendar) else {
             return []
         }
         return slots.sorted()
+    }
+
+    func isScheduled(on dateKey: DateKey, calendar: Calendar = .current) -> Bool {
+        dateKey >= DateKey(containing: createdAt, calendar: calendar)
+            && `repeat`.occurs(on: dateKey, calendar: calendar)
     }
 }

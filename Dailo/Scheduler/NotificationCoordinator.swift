@@ -23,12 +23,14 @@ final class NotificationCoordinator: NSObject, ObservableObject, UNUserNotificat
     init(
         store: Store,
         scheduler: NotificationScheduler = NotificationScheduler(),
-        center: UNUserNotificationCenter = .current()
+        center: UNUserNotificationCenter = .current(),
+        enabled: Bool = true
     ) {
         self.store = store
         self.scheduler = scheduler
         self.center = center
         super.init()
+        guard enabled else { return }
         center.delegate = self
         scheduler.bootstrap()
         store.configureNotificationHooks(
@@ -109,6 +111,7 @@ final class NotificationCoordinator: NSObject, ObservableObject, UNUserNotificat
                 } catch {
                     return
                 }
+                self?.store.refreshWidget()
                 await self?.rescheduleNow()
             }
         }

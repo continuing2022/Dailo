@@ -43,7 +43,7 @@ final class StoreTests: XCTestCase {
         let seeded = first.data
         let second = Store(storageURL: url, nowProvider: FixedNowProvider(now: now), demoMode: true)
 
-        XCTAssertEqual(seeded.tasks.count, 5)
+        XCTAssertEqual(seeded.tasks.count, 6)
         XCTAssertEqual(second.data, seeded)
         XCTAssertTrue(second.issues.isEmpty)
     }
@@ -61,6 +61,51 @@ final class StoreTests: XCTestCase {
         let store = Store(storageURL: url, nowProvider: FixedNowProvider(now: now))
         XCTAssertEqual(store.data, .empty)
         XCTAssertEqual(store.issues.count, 1)
+    }
+
+    func testLegacyJSONWithoutStatsDecodesWithDefaults() throws {
+        let task = try TestFixtures.task()
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        let encoded = try encoder.encode(DailoData(tasks: [task]))
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        object.removeValue(forKey: "stats")
+        let legacy = try JSONSerialization.data(withJSONObject: object)
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+
+        let decoded = try decoder.decode(DailoData.self, from: legacy)
+
+        XCTAssertEqual(decoded.stats, DailoStats())
+    }
+
+    func testBestStreakPersistsAfterLaterBreak() throws {
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("store.json")
+        let task = try TestFixtures.task()
+        let slot = try XCTUnwrap(task.slots.first)
+        let first = DateKey(year: 2026, month: 11, day: 1)
+        let records = try (0..<3).map {
+            try TestFixtures.checkIn(
+                task: task,
+                slot: slot,
+                date: first.advanced(by: $0, calendar: TestFixtures.calendar)
+            )
+        }
+        let completedNow = try TestFixtures.date(2026, 11, 3, 12)
+        let writer = Store(storageURL: url, nowProvider: FixedNowProvider(now: completedNow))
+        writer.replaceData(DailoData(tasks: [task], checkIns: records))
+        try writer.save()
+        XCTAssertEqual(writer.data.stats.bestStreak, 3)
+
+        let brokenNow = try TestFixtures.date(2026, 11, 5, 12)
+        let afterBreak = Store(storageURL: url, nowProvider: FixedNowProvider(now: brokenNow))
+        try afterBreak.save()
+        let reloaded = Store(storageURL: url, nowProvider: FixedNowProvider(now: brokenNow))
+
+        XCTAssertEqual(reloaded.data.stats.bestStreak, 3)
+        XCTAssertEqual(reloaded.data.stats.bestStreakDate, DateKey(year: 2026, month: 11, day: 3))
     }
 
     private func temporaryDirectory() throws -> URL {

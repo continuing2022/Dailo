@@ -20,6 +20,7 @@ struct FloatingTabBar: View {
                     .frame(height: DailoMetrics.tabItemHeight)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(tab.title)
             }
         }
         .padding(.horizontal, DailoMetrics.tabHorizontalPadding)

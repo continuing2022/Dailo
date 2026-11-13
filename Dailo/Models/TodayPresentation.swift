@@ -5,6 +5,7 @@ enum TodayRowState: Sendable, Equatable {
     case next
     case done
     case missed
+    case skipped
 }
 
 enum DayPeriod: Int, CaseIterable, Sendable {
@@ -41,6 +42,7 @@ struct TodaySection: Identifiable, Sendable, Equatable {
     let period: DayPeriod
     let rows: [TodayOccurrence]
     var handledCount: Int { rows.filter { $0.state == .done || $0.state == .missed }.count }
+    var countedRows: [TodayOccurrence] { rows.filter { $0.state != .skipped } }
 }
 
 struct TodayPresentation: Sendable, Equatable {
@@ -53,6 +55,7 @@ struct TodayPresentation: Sendable, Equatable {
 
     var remainingCount: Int { totalCount - completedCount }
     var progress: Double { totalCount == 0 ? 0 : Double(completedCount) / Double(totalCount) }
+    var allSkipped: Bool { !rows.isEmpty && rows.allSatisfy { $0.state == .skipped } }
 }
 
 enum TodayPresentationBuilder {
@@ -63,14 +66,20 @@ enum TodayPresentationBuilder {
     ) -> TodayPresentation {
         let dateKey = DateKey(containing: now, calendar: calendar)
         var rows = data.tasks
+            .filter { !$0.isArchived && $0.isScheduled(on: dateKey, calendar: calendar) }
             .sorted { ($0.sortIndex, $0.title) < ($1.sortIndex, $1.title) }
             .flatMap { task in
-                task.occurringSlots(on: dateKey, calendar: calendar).compactMap { slot -> TodayOccurrence? in
+                task.slots.sorted().compactMap { slot -> TodayOccurrence? in
                     guard let scheduledAt = dateKey.date(atHour: slot.hour, minute: slot.minute, calendar: calendar) else { return nil }
                     let done = data.checkIns.contains {
                         $0.matches(taskID: task.id, slotID: slot.id, dateKey: dateKey)
                     }
-                    let state: TodayRowState = done ? .done : (scheduledAt < now ? .missed : .pending)
+                    let state: TodayRowState
+                    if task.skips.contains(dateKey) {
+                        state = .skipped
+                    } else {
+                        state = done ? .done : (scheduledAt < now ? .missed : .pending)
+                    }
                     return TodayOccurrence(task: task, slot: slot, scheduledAt: scheduledAt, state: state)
                 }
             }
@@ -85,13 +94,14 @@ enum TodayPresentationBuilder {
             let periodRows = rows.filter { $0.period == period }
             return periodRows.isEmpty ? nil : TodaySection(period: period, rows: periodRows)
         }
-        let completed = rows.filter { $0.state == .done }.count
+        let countedRows = rows.filter { $0.state != .skipped }
+        let completed = countedRows.filter { $0.state == .done }.count
         return TodayPresentation(
             dateKey: dateKey,
             rows: rows,
             sections: sections,
             completedCount: completed,
-            totalCount: rows.count,
+            totalCount: countedRows.count,
             next: rows.first { $0.state == .next }
         )
     }

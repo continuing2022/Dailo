@@ -40,27 +40,26 @@ final class NotificationScheduler: ReminderScheduling {
 
         let pending = await center.pendingNotificationRequests()
         let appRequests = pending.filter { $0.identifier.hasPrefix(NotificationBudget.identifierPrefix) }
-        let snoozes = appRequests
-            .filter { $0.identifier.hasPrefix(NotificationBudget.snoozeIdentifierPrefix) }
-            .filter { requestFireDate($0).map { $0 > now } ?? false }
-            .sorted { (requestFireDate($0) ?? .distantFuture) < (requestFireDate($1) ?? .distantFuture) }
-            .prefix(NotificationBudget.scheduledLimit)
-        center.removePendingNotificationRequests(withIdentifiers: appRequests.map(\.identifier))
+        let decision = NotificationReschedulePolicy.decide(
+            pending: appRequests.map {
+                PendingNotificationSnapshot(
+                    identifier: $0.identifier,
+                    fireDate: requestFireDate($0) ?? .distantFuture
+                )
+            }
+        )
+        center.removePendingNotificationRequests(withIdentifiers: decision.identifiersToRemove)
 
-        for request in snoozes {
-            try await center.add(request)
-        }
-        let regularCapacity = max(0, NotificationBudget.scheduledLimit - snoozes.count)
         let plans = NotificationPlanner.plan(
             tasks: data.tasks,
             checkIns: data.checkIns,
             now: now,
-            limit: regularCapacity
+            limit: decision.regularCapacity
         )
         for plan in plans {
             try await center.add(request(for: plan))
         }
-        logger.info("Scheduled \(plans.count) reminders and retained \(snoozes.count) snoozes")
+        logger.info("Scheduled \(plans.count) reminders and retained \(decision.retainedSnoozes.count) snoozes")
     }
 
     func scheduleSnooze(_ plan: SnoozePlan) async throws {
@@ -132,6 +131,32 @@ final class NotificationScheduler: ReminderScheduling {
             return trigger.nextTriggerDate()
         }
         return nil
+    }
+}
+
+struct PendingNotificationSnapshot: Sendable, Equatable {
+    let identifier: String
+    let fireDate: Date
+}
+
+struct NotificationRescheduleDecision: Sendable, Equatable {
+    let identifiersToRemove: [String]
+    let retainedSnoozes: [PendingNotificationSnapshot]
+    let regularCapacity: Int
+}
+
+enum NotificationReschedulePolicy {
+    static func decide(
+        pending: [PendingNotificationSnapshot]
+    ) -> NotificationRescheduleDecision {
+        let app = pending.filter { $0.identifier.hasPrefix(NotificationBudget.identifierPrefix) }
+        let snoozes = app.filter { $0.identifier.hasPrefix(NotificationBudget.snoozeIdentifierPrefix) }
+        let regular = app.filter { !$0.identifier.hasPrefix(NotificationBudget.snoozeIdentifierPrefix) }
+        return NotificationRescheduleDecision(
+            identifiersToRemove: regular.map(\.identifier),
+            retainedSnoozes: snoozes,
+            regularCapacity: max(0, NotificationBudget.scheduledLimit - snoozes.count)
+        )
     }
 }
 

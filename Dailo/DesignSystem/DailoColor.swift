@@ -9,6 +9,7 @@ extension Color {
     static let dailoFaint = Color(.sRGB, red: 0.662745, green: 0.639216, blue: 0.600000, opacity: 1.000000)
     static let dailoLine = Color(.sRGB, red: 0.078431, green: 0.078431, blue: 0.078431, opacity: 0.070000)
     static let dailoLine2 = Color(.sRGB, red: 0.078431, green: 0.078431, blue: 0.078431, opacity: 0.160000)
+    static let dailoHeatmapEmpty = Color(.sRGB, red: 0.937255, green: 0.929412, blue: 0.905882, opacity: 1.000000)
     static let dailoDark = Color(.sRGB, red: 0.086275, green: 0.086275, blue: 0.086275, opacity: 1.000000)
     static let dailoMint = Color(.sRGB, red: 0.737255, green: 0.921569, blue: 0.847059, opacity: 1.000000)
     static let dailoButter = Color(.sRGB, red: 0.964706, green: 0.901961, blue: 0.713725, opacity: 1.000000)
@@ -20,4 +21,16 @@ extension Color {
     static let dailoDanger = Color(.sRGB, red: 0.760784, green: 0.254902, blue: 0.176471, opacity: 1.000000)
     static let dailoBackgroundGreenGlow = Color(.sRGB, red: 0.901961, green: 0.941176, blue: 0.913725, opacity: 1.000000)
     static let dailoBackgroundPeachGlow = Color(.sRGB, red: 0.972549, green: 0.917647, blue: 0.878431, opacity: 1.000000)
+
+    static func dailoTaskColor(named name: String) -> Color {
+        switch name {
+        case "mint": .dailoMint
+        case "butter": .dailoButter
+        case "sky": .dailoSky
+        case "peach": .dailoPeach
+        case "lilac": .dailoLilac
+        case "rose": .dailoRose
+        default: .dailoFaint
+        }
+    }
 }
