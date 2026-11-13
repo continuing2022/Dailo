@@ -48,6 +48,25 @@ final class StoreTests: XCTestCase {
         XCTAssertTrue(second.issues.isEmpty)
     }
 
+    func testExternalVersionChangeReloadsWhenModificationDateIsUnchanged() throws {
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("store.json")
+        let now = try TestFixtures.date(2026, 11, 13, 14, 20)
+        let store = Store(storageURL: url, nowProvider: FixedNowProvider(now: now))
+        try store.save()
+        let originalDate = try XCTUnwrap(
+            try FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate] as? Date
+        )
+        let external = DailoData(version: store.data.version + 1, tasks: [try TestFixtures.task()])
+        try WidgetStorage.encoder().encode(external).write(to: url, options: .atomic)
+        try FileManager.default.setAttributes([.modificationDate: originalDate], ofItemAtPath: url.path)
+
+        XCTAssertTrue(store.reloadIfChangedExternally())
+        XCTAssertEqual(store.data.version, external.version)
+        XCTAssertEqual(store.data.tasks, external.tasks)
+    }
+
     func testSchemaMismatchRecoversAsCorruption() throws {
         let directory = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }

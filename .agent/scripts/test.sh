@@ -20,6 +20,7 @@ if [ $RC -ne 0 ]; then
   grep -E "error:|failed|XCTAssert|Testing failed" "$LOG" | head -40 || true
   exit $RC
 fi
-COUNT=$(grep -oE "Executed [0-9]+ test" "$LOG" | tail -1 | grep -oE "[0-9]+" || echo "?")
+UNIT=$(grep -E "Test Suite 'DailoTests.xctest' passed" -A2 "$LOG" | grep -oE "Executed [0-9]+ test" | grep -oE "[0-9]+" | head -1 || true)
+UI=$(grep -E "Test Suite 'DailoUITests.xctest' passed" -A2 "$LOG" | grep -oE "Executed [0-9]+ test" | grep -oE "[0-9]+" | head -1 || true)
 FAILS=$(grep -cE "Test Case .* failed" "$LOG" || true)
-echo "TEST OK — 执行 $COUNT 个用例，失败 $FAILS"
+echo "TEST OK — 单元 ${UNIT:-0} 个 + UI ${UI:-0} 个 = $(( ${UNIT:-0} + ${UI:-0} )) 个用例，失败 $FAILS"

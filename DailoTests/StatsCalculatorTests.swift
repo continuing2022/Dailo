@@ -46,4 +46,19 @@ final class StatsCalculatorTests: XCTestCase {
 
         XCTAssertEqual(rates.map { $0.task.title }, ["完成", "未完成"])
     }
+
+    func testDemoHeatmapContainsAllFiveVisualLevels() {
+        let today = DateKey(year: 2026, month: 11, day: 13)
+        let ratios = StatsCalculator.heatmap(
+            data: DemoData.make(calendar: TestFixtures.calendar),
+            today: today,
+            calendar: TestFixtures.calendar
+        ).filter { !$0.isFuture }.map(\.ratio)
+
+        XCTAssertTrue(ratios.contains { $0 == 0 })
+        XCTAssertTrue(ratios.contains { $0 > 0 && $0 < 0.3 })
+        XCTAssertTrue(ratios.contains { $0 >= 0.3 && $0 < 0.6 })
+        XCTAssertTrue(ratios.contains { $0 >= 0.6 && $0 < 1 })
+        XCTAssertTrue(ratios.contains { $0 == 1 })
+    }
 }

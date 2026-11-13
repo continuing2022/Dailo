@@ -180,9 +180,9 @@ enum DailoMetrics {
     static let rateListTop: CGFloat = 14
     static let rateRowGap: CGFloat = 10
     static let rateListGap: CGFloat = 11
-    static let rateIconSize: CGFloat = 30
-    static let rateIconCorner: CGFloat = 9
-    static let rateIconSymbol: CGFloat = 15
+    static let rateIconSize: CGFloat = 38
+    static let rateIconCorner: CGFloat = 12
+    static let rateIconSymbol: CGFloat = 17
     static let rateNameWidth: CGFloat = 72
     static let rateTrackHeight: CGFloat = 7
     static let ratePercentWidth: CGFloat = 34

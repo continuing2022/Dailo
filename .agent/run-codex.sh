@@ -9,10 +9,16 @@ CODEX_MODEL="${CODEX_MODEL:-gpt-6.1-sol}"
 CODEX_EFFORT="${CODEX_EFFORT:-high}"
 
 # codex-cli 0.150.1 不支持 gpt-6.1-sol（model_not_found）；ChatGPT.app 自带的
-# 0.167 CLI 支持且与同一 ChatGPT 账号兼容，因此该模型下优先用它。
+# 0.167 CLI 支持且与同一 ChatGPT 账号兼容。gpt-6.1-sol 必须锁定该 CLI，否则会
+# 回落到 PATH 里的旧版并在启动时报 model_not_found，所以这里缺失时直接失败。
 APP_CODEX="/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
-if [ -z "${CODEX_BIN:-}" ] && [ "$CODEX_MODEL" = "gpt-6.1-sol" ] && [ -x "$APP_CODEX" ]; then
-  CODEX_BIN="$APP_CODEX"
+if [ -z "${CODEX_BIN:-}" ] && [ "$CODEX_MODEL" = "gpt-6.1-sol" ]; then
+  if [ -x "$APP_CODEX" ]; then
+    CODEX_BIN="$APP_CODEX"
+  else
+    echo "ERROR: gpt-6.1-sol 需要 ChatGPT.app 自带的 codex CLI，但不存在：$APP_CODEX" >&2
+    exit 1
+  fi
 fi
 CODEX_BIN="${CODEX_BIN:-codex}"
 

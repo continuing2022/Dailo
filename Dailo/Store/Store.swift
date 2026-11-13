@@ -1,6 +1,5 @@
 import Foundation
 import Combine
-
 struct StoreIssue: Identifiable, Sendable, Equatable {
     let id: UUID
     let message: String
@@ -12,7 +11,6 @@ struct StoreIssue: Identifiable, Sendable, Equatable {
         self.occurredAt = occurredAt
     }
 }
-
 @MainActor
 final class Store: ObservableObject {
     static let appGroupIdentifier = "group.com.dailo.app"
@@ -240,8 +238,12 @@ final class Store: ObservableObject {
 
     @discardableResult
     func reloadIfChangedExternally() -> Bool {
-        guard let modified = modificationDate() else { return false }
-        if let known = lastKnownModificationDate, modified <= known { return false }
+        guard fileManager.fileExists(atPath: storageURL.path) else { return false }
+        let modifiedChanged = modificationDate() != lastKnownModificationDate
+        let storedVersion = try? WidgetStorage.decoder().decode(
+            DailoData.self, from: Data(contentsOf: storageURL)
+        ).version
+        guard modifiedChanged || storedVersion != data.version else { return false }
         load()
         return true
     }

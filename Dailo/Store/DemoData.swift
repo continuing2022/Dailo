@@ -68,7 +68,7 @@ enum DemoData {
         case 3, 4:
             return Int((Double(total) * 0.4).rounded(.up))
         case 5:
-            return min(2, total)
+            return min((offset / 8).isMultiple(of: 2) ? 1 : 2, total)
         default:
             return 0
         }
