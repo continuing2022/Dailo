@@ -1,12 +1,7 @@
 import Foundation
 
-protocol ReminderScheduling: Sendable {
+@MainActor
+protocol ReminderScheduling: AnyObject {
+    func bootstrap()
     func reschedulePending(for data: DailoData, from now: Date) async throws
-}
-
-struct DeferredReminderScheduler: ReminderScheduling {
-    func reschedulePending(for data: DailoData, from now: Date) async throws {
-        _ = data
-        _ = now
-    }
 }

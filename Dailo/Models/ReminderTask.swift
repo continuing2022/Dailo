@@ -4,7 +4,7 @@ struct ReminderTask: Identifiable, Codable, Sendable, Equatable {
     let id: UUID
     var title: String
     var iconName: String
-    var color: DailoTaskColor
+    var colorName: DailoTaskColor
     var sortIndex: Int
     var `repeat`: RepeatRule
     var slots: [TimeSlot]
@@ -16,7 +16,7 @@ struct ReminderTask: Identifiable, Codable, Sendable, Equatable {
         id: UUID = UUID(),
         title: String,
         iconName: String,
-        color: DailoTaskColor,
+        colorName: DailoTaskColor,
         sortIndex: Int,
         repeat repeatRule: RepeatRule,
         slots: [TimeSlot],
@@ -27,7 +27,7 @@ struct ReminderTask: Identifiable, Codable, Sendable, Equatable {
         self.id = id
         self.title = title
         self.iconName = iconName
-        self.color = color
+        self.colorName = colorName
         self.sortIndex = sortIndex
         self.repeat = repeatRule
         self.slots = slots.sorted()

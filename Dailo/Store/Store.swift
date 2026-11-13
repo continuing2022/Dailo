@@ -24,6 +24,8 @@ final class Store: ObservableObject {
     let storageURL: URL
     private let fileManager: FileManager
     private let demoMarkerURL: URL
+    private var notificationMutationHandler: (() -> Void)?
+    private var firstTaskSavedHandler: (() -> Void)?
 
     init(
         storageURL: URL? = nil,
@@ -45,6 +47,14 @@ final class Store: ObservableObject {
     }
 
     var now: Date { nowProvider.now }
+
+    func configureNotificationHooks(
+        onMutation: @escaping () -> Void,
+        onFirstTaskSaved: @escaping () -> Void
+    ) {
+        notificationMutationHandler = onMutation
+        firstTaskSavedHandler = onFirstTaskSaved
+    }
 
     func replaceData(_ newData: DailoData) {
         data = newData
@@ -74,6 +84,7 @@ final class Store: ObservableObject {
         )
         data.version += 1
         try save()
+        notificationMutationHandler?()
         return true
     }
 
@@ -86,6 +97,7 @@ final class Store: ObservableObject {
         guard data.checkIns.count != originalCount else { return false }
         data.version += 1
         try save()
+        notificationMutationHandler?()
         return true
     }
 
@@ -115,13 +127,22 @@ final class Store: ObservableObject {
     }
 
     func upsertTask(_ task: ReminderTask) throws {
+        let wasEmpty = data.tasks.isEmpty
+        let originalData = data
         if let index = data.tasks.firstIndex(where: { $0.id == task.id }) {
             data.tasks[index] = task
         } else {
             data.tasks.append(task)
         }
         data.version += 1
-        try save()
+        do {
+            try save()
+        } catch {
+            data = originalData
+            throw error
+        }
+        notificationMutationHandler?()
+        if wasEmpty { firstTaskSavedHandler?() }
     }
 
     func deleteTask(id: UUID) throws {
@@ -131,6 +152,7 @@ final class Store: ObservableObject {
         data.checkIns.removeAll { $0.taskID == id }
         data.version += 1
         try save()
+        notificationMutationHandler?()
     }
 
     func save() throws {

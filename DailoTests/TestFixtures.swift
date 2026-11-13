@@ -28,7 +28,7 @@ enum TestFixtures {
         ReminderTask(
             title: title,
             iconName: "checkmark",
-            color: .mint,
+            colorName: .mint,
             sortIndex: 0,
             repeat: rule,
             slots: slots,

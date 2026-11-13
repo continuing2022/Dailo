@@ -28,7 +28,7 @@ struct TaskEditorState: Sendable, Equatable {
     init(task: ReminderTask? = nil, now: Date, calendar: Calendar = .current) {
         title = task?.title ?? ""
         iconName = DailoTaskCatalog.validIconName(task?.iconName ?? DailoTaskCatalog.defaultIconName)
-        color = task?.color ?? DailoTaskCatalog.defaultColor
+        color = task?.colorName ?? DailoTaskCatalog.defaultColor
         onceDate = DateKey(containing: now, calendar: calendar)
         slots = task?.slots ?? [TimeSlot(hour: 9, minute: 0)]
         customDays = [.monday, .wednesday, .friday]
@@ -92,7 +92,7 @@ struct TaskEditorState: Sendable, Equatable {
             id: existing?.id ?? UUID(),
             title: trimmedTitle,
             iconName: DailoTaskCatalog.validIconName(iconName),
-            color: color,
+            colorName: color,
             sortIndex: existing?.sortIndex ?? sortIndex,
             repeat: repeatRule,
             slots: normalizedSlots,

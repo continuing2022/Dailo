@@ -55,7 +55,7 @@ final class TaskEditorStateTests: XCTestCase {
         XCTAssertEqual(saved.repeat, .custom([.monday, .wednesday, .friday]))
         XCTAssertEqual(saved.slots.map(\.formattedTime), ["08:30", "20:00"])
         XCTAssertTrue(DailoTaskCatalog.iconNames.contains(saved.iconName))
-        XCTAssertTrue(DailoTaskCatalog.colors.contains(saved.color))
+        XCTAssertTrue(DailoTaskCatalog.colors.contains(saved.colorName))
     }
 
     private func temporaryDirectory() throws -> URL {

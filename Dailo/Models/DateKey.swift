@@ -11,6 +11,17 @@ struct DateKey: Hashable, Sendable, Comparable {
         self.day = day
     }
 
+    init?(stringValue: String) {
+        let pieces = stringValue.split(separator: "-")
+        guard pieces.count == 3,
+              let year = Int(pieces[0]),
+              let month = Int(pieces[1]),
+              let day = Int(pieces[2]),
+              (1...12).contains(month),
+              (1...31).contains(day) else { return nil }
+        self.init(year: year, month: month, day: day)
+    }
+
     init(containing date: Date, calendar: Calendar = .current) {
         let shifted = calendar.date(byAdding: .hour, value: -Self.dayBoundaryHour, to: date) ?? date
         let components = calendar.dateComponents([.year, .month, .day], from: shifted)
@@ -44,6 +55,8 @@ struct DateKey: Hashable, Sendable, Comparable {
     func isBefore(_ other: DateKey) -> Bool { self < other }
     func isAfter(_ other: DateKey) -> Bool { self > other }
 
+    var stringValue: String { String(format: "%04d-%02d-%02d", year, month, day) }
+
     static func < (lhs: DateKey, rhs: DateKey) -> Bool {
         (lhs.year, lhs.month, lhs.day) < (rhs.year, rhs.month, rhs.day)
     }
@@ -56,20 +69,14 @@ extension DateKey: Codable {
     init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
         let value = try container.decode(String.self)
-        let pieces = value.split(separator: "-")
-        guard pieces.count == 3,
-              let year = Int(pieces[0]),
-              let month = Int(pieces[1]),
-              let day = Int(pieces[2]),
-              (1...12).contains(month),
-              (1...31).contains(day) else {
+        guard let dateKey = DateKey(stringValue: value) else {
             throw DecodingError.dataCorruptedError(in: container, debugDescription: "Invalid DateKey: \(value)")
         }
-        self.init(year: year, month: month, day: day)
+        self = dateKey
     }
 
     func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
-        try container.encode(String(format: "%04d-%02d-%02d", year, month, day))
+        try container.encode(stringValue)
     }
 }

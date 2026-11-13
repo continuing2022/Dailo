@@ -1,4 +1,6 @@
+import CoreText
 import SwiftUI
+import UIKit
 
 struct TodayHero: View {
     let presentation: TodayPresentation
@@ -22,8 +24,11 @@ struct TodayHero: View {
                 }
                 Spacer()
                 HStack(spacing: DailoMetrics.heroChipGap) {
-                    Text("🔥")
-                        .font(.system(size: DailoMetrics.heroFlameSize))
+                    FlameEmoji()
+                        .frame(
+                            width: DailoMetrics.heroFlameSize,
+                            height: DailoMetrics.heroFlameSize
+                        )
                     Text("\(streak) 天")
                         .font(DailoFont.chip)
                         .foregroundStyle(Color.white)
@@ -103,4 +108,27 @@ struct TodayHero: View {
                 .foregroundStyle(Color.white)
         }
     }
+}
+
+private struct FlameEmoji: UIViewRepresentable {
+    func makeUIView(context: Context) -> UILabel {
+        let label = UILabel()
+        let value = "🔥"
+        let baseFont = CTFontCreateWithName(
+            UIFont.systemFont(ofSize: DailoMetrics.heroFlameSize).fontName as CFString,
+            DailoMetrics.heroFlameSize,
+            nil
+        )
+        let emojiFont = CTFontCreateForString(
+            baseFont,
+            value as CFString,
+            CFRange(location: 0, length: value.utf16.count)
+        )
+        label.attributedText = NSAttributedString(string: value, attributes: [.font: emojiFont])
+        label.adjustsFontSizeToFitWidth = true
+        label.textAlignment = .center
+        return label
+    }
+
+    func updateUIView(_ uiView: UILabel, context: Context) {}
 }

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct TodayView: View {
     @EnvironmentObject private var store: Store
+    @EnvironmentObject private var notificationCoordinator: NotificationCoordinator
     @State private var taskPendingDeletion: ReminderTask?
     @State private var errorMessage: String?
     let onAdd: () -> Void
@@ -31,6 +32,11 @@ struct TodayView: View {
                     remaining: presentation.remainingCount,
                     onAdd: onAdd
                 )
+
+                if notificationCoordinator.permissionState == .denied {
+                    NotificationPermissionBanner()
+                        .padding(.top, DailoMetrics.bannerTop)
+                }
 
                 if store.data.tasks.isEmpty {
                     TodayEmptyState(onAdd: onAdd)

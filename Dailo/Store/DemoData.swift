@@ -12,11 +12,11 @@ enum DemoData {
         let createdAt = calendar.date(from: DateComponents(year: 2026, month: 10, day: 1, hour: 12)) ?? current
 
         let tasks = [
-            ReminderTask(title: "吃维生素", iconName: "pill", color: .mint, sortIndex: 0, repeat: .daily, slots: [TimeSlot(hour: 7, minute: 30)], createdAt: createdAt),
-            ReminderTask(title: "写日报", iconName: "doc.text", color: .butter, sortIndex: 1, repeat: .weekdays, slots: [TimeSlot(hour: 9, minute: 0)], createdAt: createdAt),
-            ReminderTask(title: "午后散步", iconName: "figure.walk", color: .peach, sortIndex: 2, repeat: .daily, slots: [TimeSlot(hour: 12, minute: 30)], createdAt: createdAt),
-            ReminderTask(title: "喝水", iconName: "drop", color: .sky, sortIndex: 3, repeat: .daily, slots: [TimeSlot(hour: 15, minute: 30)], createdAt: createdAt),
-            ReminderTask(title: "健身", iconName: "dumbbell", color: .lilac, sortIndex: 4, repeat: .custom([.monday, .wednesday, .friday]), slots: [TimeSlot(hour: 20, minute: 0)], createdAt: createdAt)
+            ReminderTask(title: "吃维生素", iconName: "pill", colorName: .mint, sortIndex: 0, repeat: .daily, slots: [TimeSlot(hour: 7, minute: 30)], createdAt: createdAt),
+            ReminderTask(title: "写日报", iconName: "doc.text", colorName: .butter, sortIndex: 1, repeat: .weekdays, slots: [TimeSlot(hour: 9, minute: 0)], createdAt: createdAt),
+            ReminderTask(title: "午后散步", iconName: "figure.walk", colorName: .peach, sortIndex: 2, repeat: .daily, slots: [TimeSlot(hour: 12, minute: 30)], createdAt: createdAt),
+            ReminderTask(title: "喝水", iconName: "drop", colorName: .sky, sortIndex: 3, repeat: .daily, slots: [TimeSlot(hour: 15, minute: 30)], createdAt: createdAt),
+            ReminderTask(title: "健身", iconName: "dumbbell", colorName: .lilac, sortIndex: 4, repeat: .custom([.monday, .wednesday, .friday]), slots: [TimeSlot(hour: 20, minute: 0)], createdAt: createdAt)
         ]
 
         var checkIns: [CheckIn] = []
@@ -34,6 +34,31 @@ enum DemoData {
             }
         }
         return DailoData(tasks: tasks, checkIns: checkIns)
+    }
+
+    static func makeStress(calendar: Calendar = .current) -> DailoData {
+        let current = now(calendar: calendar)
+        let firstDate = DateKey(containing: current, calendar: calendar)
+        let createdAt = calendar.date(byAdding: .day, value: -1, to: current) ?? current
+        let slots = [
+            TimeSlot(hour: 8, minute: 0, label: "早晨"),
+            TimeSlot(hour: 11, minute: 0, label: "上午"),
+            TimeSlot(hour: 14, minute: 30, label: "午后"),
+            TimeSlot(hour: 17, minute: 30, label: "傍晚"),
+            TimeSlot(hour: 20, minute: 30, label: "晚上")
+        ]
+        let tasks = (1...20).map { index in
+            ReminderTask(
+                title: "压力事项 \(index)",
+                iconName: "bell",
+                colorName: DailoTaskColor.allCases[(index - 1) % DailoTaskColor.allCases.count],
+                sortIndex: index - 1,
+                repeat: .once(firstDate.advanced(by: (index - 1) % NotificationBudget.rollingWindowDays, calendar: calendar)),
+                slots: slots,
+                createdAt: createdAt
+            )
+        }
+        return DailoData(tasks: tasks)
     }
 
     private static func checkIn(

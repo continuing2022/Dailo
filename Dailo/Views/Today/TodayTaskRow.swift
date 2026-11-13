@@ -44,7 +44,7 @@ struct TodayTaskRow: View {
             .foregroundStyle(Color.dailoInk)
             .frame(width: DailoMetrics.iconSize, height: DailoMetrics.iconSize)
             .background(
-                occurrence.task.color.color,
+                occurrence.task.colorName.color,
                 in: RoundedRectangle(cornerRadius: DailoMetrics.iconCorner, style: .continuous)
             )
             .saturation(occurrence.state == .done ? DailoMetrics.doneIconOpacity : 1)

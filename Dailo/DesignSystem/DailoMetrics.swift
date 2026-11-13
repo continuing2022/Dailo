@@ -133,4 +133,10 @@ enum DailoMetrics {
     static let emptyButtonTop: CGFloat = 16
     static let emptyButtonHeight: CGFloat = 48
     static let emptyCardCorner: CGFloat = 22
+    static let bannerTop: CGFloat = 14
+    static let bannerGap: CGFloat = 8
+    static let bannerSymbolSize: CGFloat = 15
+    static let bannerHorizontal: CGFloat = 14
+    static let bannerHeight: CGFloat = 44
+    static let bannerCorner: CGFloat = 14
 }
